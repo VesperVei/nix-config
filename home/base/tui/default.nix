@@ -1,3 +1,3 @@
 {mylib, ...}: {
-  imports = mylib.scanPaths ./.;
+  imports = builtins.filter (module: module != ./net) (mylib.scanPaths ./.);
 }

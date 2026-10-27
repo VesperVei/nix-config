@@ -1,7 +1,6 @@
 {lib, ...} @ args: let
   data = [
     (import ./src/macbook.nix args)
-    (import ./src/chenhun.nix args)
   ];
 in {
   homeConfigurations = lib.attrsets.mergeAttrsList (

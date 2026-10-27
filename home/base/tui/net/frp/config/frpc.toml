@@ -1,6 +1,12 @@
 serverAddr = "120.26.137.235"
 serverPort = 6667
-auth.token = "sk-vespervei-11"
+
+[auth]
+token = "sk-vespervei-11"
+
+[transport]
+heartbeatInterval = 30     # 每隔 30 秒发送一次心跳包，保持 NAT 端口活跃
+heartbeatTimeout = 90      # 如果连续 90 秒没收到服务端响应则认为断开并重连
 
 [[proxies]]
 name = "agent"

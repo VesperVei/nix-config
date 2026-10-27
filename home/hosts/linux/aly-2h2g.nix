@@ -2,6 +2,8 @@
 {
   imports = [
     ../../linux/low_config.nix
+    ../../base/tui/net/frp
+    ../../base/tui/net/openconnect
   ];
 
   home.packages = [

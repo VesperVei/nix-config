@@ -4,6 +4,10 @@
 bootstrap config_name:
     nix run nixpkgs#nh -- home switch . -- "{{config_name}}"
 
-# 以后日常修改配置后的常规热更新
-switch:
-    nh home switch
+# 先验证主 Mac 的系统和 Home Manager 配置
+build:
+    darwin-rebuild build --flake .#macbook --no-write-lock-file
+
+# 构建成功后再切换主 Mac 配置
+switch: build
+    sudo darwin-rebuild switch --flake .#macbook --no-write-lock-file

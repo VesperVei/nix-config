@@ -23,10 +23,18 @@
       mode = "0500";
       owner = myvars.username;
     };
+    root_readable = {
+      mode = "0400";
+      owner = "root";
+    };
   in {
     "ai-cli-api-keys.zsh" = {
       file = "${mysecrets}/ai-cli-api-keys.zsh.age";
     } // user_readable;
+
+    "artex-vpn.ovpn" = {
+      file = "${mysecrets}/artex-vpn.ovpn.age";
+    } // root_readable;
   };
 
 }
