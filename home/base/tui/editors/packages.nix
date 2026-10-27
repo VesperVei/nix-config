@@ -52,6 +52,7 @@
           cmake-language-server
           gnumake
           checkmake
+          bear
           # c/c++ compiler, required by nvim-treesitter!
           gcc
           gdb
