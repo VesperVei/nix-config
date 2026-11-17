@@ -31,6 +31,13 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # Neovim 分布式框架：声明式模块替代手写 lazy.nvim 配置
+    nvf = {
+      # v26.07 需要较新 nixpkgs（pnpm_12 等），本仓库 26.05 稳定版不满足，
+      # 故不 follows，使用 nvf 自带的 nixpkgs（unstable）。
+      url = "github:notashelf/nvf";
+    };
+
     mysecrets = {
       url = "git+ssh://git@github.com/VesperVei/nix-secrets.git?ref=main&shallow=1";
       flake = false;
