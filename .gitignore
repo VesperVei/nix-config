@@ -22,4 +22,5 @@ programs/nvim/config/lua/chenhun/core/python_venv_map.lua
 # Local deployment helpers
 deploy-alyu24-local.sh
 
-docs/*
+# SDD 自动产物（plans/specs）不跟踪；架构知识库（docs/ 其余部分）跟踪
+docs/superpowers/
