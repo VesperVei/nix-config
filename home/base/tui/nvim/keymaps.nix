@@ -8,6 +8,11 @@
   mkKeymapr,
   ...
 }:
+let
+  # treesitter textobjects 包装：无 parser 时 notify 而非抛 E5108（score nil）。
+  # mod = select | move；call = 对应模块方法调用（不含 require 前缀）。
+  ts = mod: call: "<cmd>lua local ok,p = pcall(vim.treesitter.get_parser, 0); if not (ok and p) then vim.notify('当前文件类型无 treesitter parser，textobject 不可用', vim.log.levels.WARN); else require('nvim-treesitter-textobjects.${mod}').${call} end<CR>";
+in
 {
   keymaps = [
     # ====================== General（通用）======================
@@ -73,7 +78,11 @@
     (mkKeymapd [ "x" ] "s" "<cmd>lua require('substitute').visual()<CR>" "在可视模式下替换")
 
     # ====================== LazyGit ======================
-    (mkKeymapd [ "n" ] "<leader>lg" "<cmd>LazyGit<CR>" "打开 LazyGit")
+    # toggleterm 无 :LazyGit 用户命令，nvf 暴露的是函数式 keymap，故直接调用 Terminal 实例。
+    (mkKeymapd [ "n" ] "<leader>lg"
+      "<cmd>lua require('toggleterm.terminal').Terminal:new({ cmd = 'lazygit', direction = 'float', close_on_exit = true }):toggle()<CR>"
+      "打开 LazyGit"
+    )
 
     # ====================== Formatting / Lint（格式化与检查）======================
     (mkKeymapd [ "n" "v" ] "<leader>mp"
@@ -85,73 +94,47 @@
 
     # ====================== Treesitter Textobjects（语法对象）======================
     # upstream 重构后 keymap 不再由 nvim-treesitter.configs 生成，改为显式 require 模块。
-    (mkKeymapd [ "o" "x" ] "af"
-      "<cmd>lua require('nvim-treesitter-textobjects.select').select_textobject('@function.outer', 'textobjects')<CR>"
-      "选择函数外层"
-    )
-    (mkKeymapd [ "o" "x" ] "if"
-      "<cmd>lua require('nvim-treesitter-textobjects.select').select_textobject('@function.inner', 'textobjects')<CR>"
-      "选择函数内层"
-    )
-    (mkKeymapd [ "o" "x" ] "ac"
-      "<cmd>lua require('nvim-treesitter-textobjects.select').select_textobject('@class.outer', 'textobjects')<CR>"
-      "选择类外层"
-    )
-    (mkKeymapd [ "o" "x" ] "ic"
-      "<cmd>lua require('nvim-treesitter-textobjects.select').select_textobject('@class.inner', 'textobjects')<CR>"
-      "选择类内层"
-    )
-    (mkKeymapd [ "o" "x" ] "aa"
-      "<cmd>lua require('nvim-treesitter-textobjects.select').select_textobject('@parameter.outer', 'textobjects')<CR>"
-      "选择参数外层"
-    )
-    (mkKeymapd [ "o" "x" ] "ia"
-      "<cmd>lua require('nvim-treesitter-textobjects.select').select_textobject('@parameter.inner', 'textobjects')<CR>"
-      "选择参数内层"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "]m"
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_next_start('@function.outer', 'textobjects')<CR>"
-      "跳到下一个函数开始"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "]M"
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_next_end('@function.outer', 'textobjects')<CR>"
-      "跳到下一个函数结束"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "[m"
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_previous_start('@function.outer', 'textobjects')<CR>"
-      "跳到上一个函数开始"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "[M"
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_previous_end('@function.outer', 'textobjects')<CR>"
-      "跳到上一个函数结束"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "]]"
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_next_start('@class.outer', 'textobjects')<CR>"
-      "跳到下一个类开始"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "]["
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_next_end('@class.outer', 'textobjects')<CR>"
-      "跳到下一个类结束"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "[["
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_previous_start('@class.outer', 'textobjects')<CR>"
-      "跳到上一个类开始"
-    )
-    (mkKeymapd [ "n" "x" "o" ] "[]"
-      "<cmd>lua require('nvim-treesitter-textobjects.move').goto_previous_end('@class.outer', 'textobjects')<CR>"
-      "跳到上一个类结束"
-    )
+    # 无 parser 的文件类型下 textobjects 会抛 E5108（score nil），故统一走 ts 包装：
+    # 先探 parser，缺失则 notify 提示，否则执行原操作。
+    (mkKeymapd [ "o" "x" ] "af" (ts "select" "select_textobject('@function.outer', 'textobjects')")
+      "选择函数外层")
+    (mkKeymapd [ "o" "x" ] "if" (ts "select" "select_textobject('@function.inner', 'textobjects')")
+      "选择函数内层")
+    (mkKeymapd [ "o" "x" ] "ac" (ts "select" "select_textobject('@class.outer', 'textobjects')")
+      "选择类外层")
+    (mkKeymapd [ "o" "x" ] "ic" (ts "select" "select_textobject('@class.inner', 'textobjects')")
+      "选择类内层")
+    (mkKeymapd [ "o" "x" ] "aa" (ts "select" "select_textobject('@parameter.outer', 'textobjects')")
+      "选择参数外层")
+    (mkKeymapd [ "o" "x" ] "ia" (ts "select" "select_textobject('@parameter.inner', 'textobjects')")
+      "选择参数内层")
+    (mkKeymapd [ "n" "x" "o" ] "]m" (ts "move" "goto_next_start('@function.outer', 'textobjects')")
+      "跳到下一个函数开始")
+    (mkKeymapd [ "n" "x" "o" ] "]M" (ts "move" "goto_next_end('@function.outer', 'textobjects')")
+      "跳到下一个函数结束")
+    (mkKeymapd [ "n" "x" "o" ] "[m" (ts "move" "goto_previous_start('@function.outer', 'textobjects')")
+      "跳到上一个函数开始")
+    (mkKeymapd [ "n" "x" "o" ] "[M" (ts "move" "goto_previous_end('@function.outer', 'textobjects')")
+      "跳到上一个函数结束")
+    (mkKeymapd [ "n" "x" "o" ] "]]" (ts "move" "goto_next_start('@class.outer', 'textobjects')")
+      "跳到下一个类开始")
+    (mkKeymapd [ "n" "x" "o" ] "][" (ts "move" "goto_next_end('@class.outer', 'textobjects')")
+      "跳到下一个类结束")
+    (mkKeymapd [ "n" "x" "o" ] "[[" (ts "move" "goto_previous_start('@class.outer', 'textobjects')")
+      "跳到上一个类开始")
+    (mkKeymapd [ "n" "x" "o" ] "[]" (ts "move" "goto_previous_end('@class.outer', 'textobjects')")
+      "跳到上一个类结束")
 
     # ====================== vim suda（提权读写）======================
     (mkKeymapd [ "n" ] "<leader>sw" "<cmd>SudaWrite<CR>" "sudo 写权限")
     (mkKeymapd [ "n" ] "<leader>sr" "<cmd>SudaRead<CR>" "sudo 读权限")
 
     # ====================== LSP（原 LspAttach 内注册，现全局声明）======================
-    (mkKeymapd [ "n" ] "gR" "<cmd>Snacks picker lsp_references<CR>" "查看引用（LSP references）")
+    (mkKeymapd [ "n" ] "gR" "<cmd>lua Snacks.picker.lsp_references()<CR>" "查看引用（LSP references）")
     (mkKeymapd [ "n" ] "gD" "<cmd>lua vim.lsp.buf.declaration()<CR>" "跳转到声明")
-    (mkKeymapd [ "n" ] "gd" "<cmd>Snacks picker lsp_definitions<CR>" "跳转到定义")
-    (mkKeymapd [ "n" ] "gi" "<cmd>Snacks picker lsp_implementations<CR>" "跳转到实现")
-    (mkKeymapd [ "n" ] "gt" "<cmd>Snacks picker lsp_type_definitions<CR>" "跳转到类型定义")
+    (mkKeymapd [ "n" ] "gd" "<cmd>lua Snacks.picker.lsp_definitions()<CR>" "跳转到定义")
+    (mkKeymapd [ "n" ] "gi" "<cmd>lua Snacks.picker.lsp_implementations()<CR>" "跳转到实现")
+    (mkKeymapd [ "n" ] "gt" "<cmd>lua Snacks.picker.lsp_type_definitions()<CR>" "跳转到类型定义")
     (mkKeymapd [ "n" "v" ] "<leader>ca" "<cmd>lua vim.lsp.buf.code_action()<CR>" "代码操作（Code Action）")
     (mkKeymapd [ "n" ] "<leader>rn" "<cmd>lua vim.lsp.buf.rename()<CR>" "重命名符号")
     (mkKeymapd [ "n" ] "<leader>D" "<cmd>Trouble diagnostics toggle filter.buf=0<CR>" "显示当前文件诊断信息")

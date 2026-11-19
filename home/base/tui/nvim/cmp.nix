@@ -3,9 +3,13 @@
 # C-e 中止、CR 确认、Tab/S-Tab 选择 + snippet 跳转 fallback。
 # 高亮沿用 TokyoNight UI Design System（Pmenu* 组对 blink 依然生效）。
 {
+  lib,
   toLuaObject,
   ...
 }:
+let
+  luaInline = lib.generators.mkLuaInline;
+in
 let
   # CMP 菜单/文档窗配色 —— 统一 UI Design System（TokyoNight Night palette）。
   # bg_dark #16161e（浮窗底）、bg #1a1b26（文档窗底，与菜单区分）、
@@ -157,18 +161,45 @@ in
           auto_show = true;
           auto_show_delay_ms = 150;
         };
-        menu.draw.columns = [
-          { kind = { }; }
-          {
+        # blink 1.10：draw.components 是「完整组件定义」的覆盖层（不是增量 patch），
+        # 校验对 text/highlight 做 function 类型检查，故自定义组件必须自己给出 text（及 highlight）。
+        # 这里只按需重定义 label / label_description，label 带 fuzzy match 与 detail 着色。
+        menu.draw = {
+          # columns 是「字符串数组的数组」：每个 column 是组件名列表。
+          columns = [
+            [ "kind" ]
+            [
+              "label"
+              "label_description"
+            ]
+          ];
+          components = {
             label = {
-              gap = 1;
-              width.__raw = "{ fill = true; max = 50 }";
+              width = luaInline "{ fill = true; max = 50 }";
+              text = luaInline "function(ctx) return ctx.label .. (ctx.label_detail or '') end";
+              highlight = luaInline ''
+                function(ctx)
+                  local label = ctx.label
+                  local hl = {
+                    { 0, #label, group = ctx.deprecated and 'BlinkCmpLabelDeprecated' or 'BlinkCmpLabel' },
+                  }
+                  if ctx.label_detail then
+                    table.insert(hl, { #label, #label + #ctx.label_detail, group = 'BlinkCmpLabelDetail' })
+                  end
+                  for _, idx in ipairs(ctx.label_matched_indices or {}) do
+                    table.insert(hl, { idx, idx + 1, group = 'BlinkCmpLabelMatch' })
+                  end
+                  return hl
+                end
+              '';
             };
-            "label.description" = {
-              width.__raw = ''{ fill = true; max = 30; ellipsis = "…" }'';
+            label_description = {
+              width = luaInline ''{ max = 30; ellipsis = true }'';
+              text = luaInline "function(ctx) return ctx.label_description end";
+              highlight = "BlinkCmpLabelDescription";
             };
-          }
-        ];
+          };
+        };
       };
 
       sources = {
@@ -180,7 +211,10 @@ in
         ];
       };
 
-      snippets.preset = "mini_snippets";
+      # snippet 引擎用 nvim 原生 vim.snippet（0.12 内置）。
+      # 先前误设 mini_snippets 但从未安装 mini.snippets 插件，
+      # blink 的 active() 每次 InsertCharPre 都会 error 刷屏。
+      snippets.preset = "default";
     };
   };
 

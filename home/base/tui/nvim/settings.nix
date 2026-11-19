@@ -31,6 +31,8 @@
     updatetime = 180;
     scrolloff = 999;
     iskeyword = "@,48-57,_,192-255";
+    # 折叠箭头列：行首显示折叠层级提示（> 收起 / v 展开）。
+    foldcolumn = "1";
   };
 
   globals = {

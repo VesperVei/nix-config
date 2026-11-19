@@ -22,6 +22,7 @@
       nixd = {
         enable = true;
         cmd = [ (lib.getExe pkgs.nixd) ];
+        filetypes = [ "nix" ];
         root_markers = [
           "flake.nix"
           ".git"
@@ -39,6 +40,7 @@
 
       basedpyright = {
         enable = true;
+        filetypes = [ "python" ];
         settings.basedpyright = {
           analysis = {
             autoSearchPaths = true;
@@ -51,29 +53,36 @@
 
       lua_ls = {
         enable = true;
+        filetypes = [ "lua" ];
         settings.lua = {
           diagnostics.globals = [ "vim" ];
           workspace.checkThirdParty = false;
         };
       };
 
-      ts_ls = {
-        enable = true;
-        root_markers = [
-          "tsconfig.json"
-          "jsconfig.json"
-          "package.json"
-          ".git"
-        ];
-      };
+      # TS/JS 由 languages.typescript 的 lsp.servers 声明（typescript-language-server preset，
+      # 已含 cmd/filetypes/handlers）。此处不再重复声明 ts_ls，避免同一 server 双份 vim.lsp.config。
 
       bashls = {
         enable = true;
+        filetypes = [
+          "bash"
+          "sh"
+          "ash"
+          "dash"
+        ];
         root_markers = [ ".git" ];
       };
 
       clangd = {
         enable = true;
+        filetypes = [
+          "c"
+          "cpp"
+          "objc"
+          "objcpp"
+          "cuda"
+        ];
         root_markers = [
           "compile_commands.json"
           ".clangd"
@@ -98,15 +107,77 @@
           "markdown.mdx"
         ];
       };
+
+      # —— 以下为补齐 home/base/tui/editors/packages.nix 中已安装的 LSP ——
+      terraformls = {
+        enable = true;
+        filetypes = [
+          "terraform"
+          "terraform-vars"
+        ];
+      };
+
+      jsonnet_ls = {
+        enable = true;
+        filetypes = [ "jsonnet" ];
+      };
+
+      dockerls = {
+        enable = true;
+        filetypes = [ "dockerfile" ];
+      };
+
+      cmake = {
+        enable = true;
+        filetypes = [ "cmake" ];
+      };
+
+      zls = {
+        enable = true;
+        filetypes = [ "zig" ];
+      };
+
+      tailwindcss = {
+        enable = true;
+        filetypes = [
+          "html"
+          "css"
+          "javascript"
+          "javascriptreact"
+          "typescript"
+          "typescriptreact"
+        ];
+      };
+
+      eslint = {
+        enable = true;
+        filetypes = [
+          "javascript"
+          "javascriptreact"
+          "typescript"
+          "typescriptreact"
+          "vue"
+        ];
+      };
     };
   };
+
+  # 说明：nvf 的 lsp.servers 只做「启用 + 覆盖」，nvim 0.12 运行时已不含内置 lspconfig
+  # 定义；若某 server 缺 filetypes，vim.lsp.enable 原生语义会把它 attach 到任何能解析
+  # root_dir 的缓冲区（含 toggleterm 终端缓冲区），nixd 的 inlay 请求会因非 file:// URI
+  # 报 -32602 刷屏（nixd 是 clangd fork，报错文案里写的是 clangd）。
+  # 因此上方 servers 全部显式声明 filetypes —— 这是本配置的唯一事实来源。
+
 
   languages = {
     enableFormat = true;
     enableTreesitter = true;
     enableExtraDiagnostics = true;
 
-    nix.enable = true;
+    # nix：LSP 关闭语言模块的 preset/genAttrs（默认 nil，且会与下方手动
+    # vim.lsp.servers.nixd 三重定义 cmd/root_markers 报 multiple times），
+    # nixd 完全由 vim.lsp.servers.nixd 手动声明（flake 感知配置）。
+    nix.lsp.enable = false;
     markdown.enable = true;
     toml.enable = true;
     yaml.enable = true;
@@ -134,6 +205,21 @@
     fold = true;
   };
 
+  # treesitter.fold 只设 foldmethod=expr + foldexpr，不设 foldlevel。
+  # foldlevel 是 window-local，且 Neovim 默认 0 = 全部收起（打开新文件整文件折叠）。
+  # 故在 FileType 时设 foldlevel=2：默认展开两层，更深的嵌套块收起。
+  # 进 nvf_treesitter augroup（与 nvf 自己的 fold autocmd 同组，执行顺序无冲突：
+  # 两者都是 FileType 回调，本回调只补 foldlevel，不覆盖 foldmethod/foldexpr）。
+  luaConfigRC.treesitter-foldlevel = ''
+    vim.api.nvim_create_autocmd("FileType", {
+      group = "nvf_treesitter",
+      pattern = "*",
+      callback = function()
+        vim.wo[0][0].foldlevel = 2
+      end,
+    })
+  '';
+
   # 语法感知的 textobject 选择与跳转（按键在 keymaps.nix 声明）。
   treesitter.context.enable = true;
   treesitter.textobjects = {
@@ -156,9 +242,18 @@
     };
   };
 
+  # ts-context-commentstring：按 treesitter 节点确定注释风格（JSX/模板字符串等），
+  # nvf 无对应模块，经 extraPlugins 安装（comment-nvim 的 pre_hook 依赖它）。
+  extraPlugins = {
+    nvim-ts-context-commentstring = {
+      package = pkgs.vimPlugins.nvim-ts-context-commentstring;
+    };
+  };
+
   comments.comment-nvim = {
     enable = true;
-    setupOpts.pre_hook.__raw = "require('ts_context_commentstring.integrations.comment_nvim').create_pre_hook()";
+    setupOpts.pre_hook = lib.generators.mkLuaInline
+      "require('ts_context_commentstring.integrations.comment_nvim').create_pre_hook()";
   };
 
   # 格式化（conform-nvim）：保存时自动格式化，LSP fallback。
@@ -221,7 +316,7 @@
   '';
 
   # 动态 LSP 桥接：python venv 感知的 pyright 设置（原 chenhun.nixvim_lsp）。
-  # python_venv.lua 由本仓库 lua/chenhun/ 提供（经 extraLuaScripts 追加到 rtp）。
+  # python_venv.lua 由 xdg.configFile 落到 $XDG_CONFIG_HOME/nvim/lua/chenhun/ 后 require 可用。
   luaConfigRC.python-venv-bridge = ''
     vim.api.nvim_create_autocmd("LspAttach", {
       group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),

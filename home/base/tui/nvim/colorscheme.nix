@@ -319,9 +319,7 @@ let
     WhichKeyDesc = {
       fg = floatFg;
     };
-    WhichKeySeperator = {
-      fg = floatFgMuted;
-    };
+    # which-key 用 WhichKeySeparator（旧版误拼 Seperator，已去掉避免残留组）。
     WhichKeySeparator = {
       fg = floatFgMuted;
     };

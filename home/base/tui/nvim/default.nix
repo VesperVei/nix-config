@@ -53,6 +53,11 @@ let
     silent = true;
     noremap = false;
   };
+  # Raw Lua 函数版：action 为 Lua 代码字符串（经 mkLuaInline 包装），
+  # 复杂逻辑/回调场景用；复用 mkKeymap 保持单一工厂来源。
+  mkKeymapf =
+    mode: key: luaCode: desc:
+    mkKeymap mode key (lib.generators.mkLuaInline luaCode) desc { };
 
   arg = {
     inherit
@@ -60,6 +65,7 @@ let
       mkKeymapd
       mkKeymaps
       mkKeymapr
+      mkKeymapf
       lib
       pkgs
       toLuaObject
@@ -84,15 +90,21 @@ in
     fd
   ];
 
+  # chenhun 自定义 Lua 模块需可被 require（nvf 的 extraLuaFiles 仅 dofile，不进 rtp）。
+  # nvf wrapper 设 NVIM_APPNAME=nvf，nvim 默认 rtp 为 $XDG_CONFIG_HOME/nvf 而非 nvim，
+  # 故文件放到 $XDG_CONFIG_HOME/nvim/lua/ 后由 misc.nix 的 luaConfigRC 追加 rtp 并预加载。
+  xdg.configFile."nvim/lua/chenhun/python_venv.lua".source = ./lua/chenhun/python_venv.lua;
+  xdg.configFile."nvim/lua/chenhun/project_root.lua".source = ./lua/chenhun/project_root.lua;
+
   programs.nvf.settings.vim = lib.mkMerge [
     { package = pkgs.neovim-unwrapped; }
     (import ./settings.nix)
     (import ./keymaps.nix arg)
     (import ./colorscheme.nix { inherit lib toLuaObject; })
     (import ./ui.nix { inherit (arg) mkKeymapd lib toLuaObject; })
-    (import ./cmp.nix { inherit toLuaObject; })
-    (import ./explorer.nix { inherit (arg) mkKeymapd; })
-    (import ./indent-guides.nix)
+    (import ./cmp.nix { inherit lib toLuaObject; })
+    (import ./explorer.nix { inherit (arg) mkKeymapd lib; })
+    (import ./indent-guides.nix { inherit lib; })
     (import ./terminal.nix { inherit (arg) mkKeymapd; })
     (import ./git.nix { inherit (arg) mkKeymapd mkKeymapr; })
     (import ./lsp.nix { inherit lib pkgs; })

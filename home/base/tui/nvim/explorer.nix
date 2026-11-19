@@ -1,7 +1,11 @@
 # 搜索与文件管理：snacks-nvim 全家桶（explorer / picker / dashboard）。
 # 替代原 telescope + fzf-native、nvim-tree、alpha dashboard。
 # 键位保持原设计前缀：<leader>e*（explorer）、<leader>f*（find）。
-{ mkKeymapd, ... }: {
+{
+  lib,
+  mkKeymapd,
+  ...
+}: {
   utility.snacks-nvim = {
     enable = true;
     setupOpts = {
@@ -15,6 +19,27 @@
 
       picker = {
         enabled = true;
+
+        # 全局动态注入项目根目录：每次创建 Picker 时执行（见 snacks
+        # picker/config/init.lua 的 config 回调链），仅当调用方未显式
+        # 传 cwd 时生效。根检测逻辑在 chenhun.project_root 模块
+        # （git → lsp → markers → cwd），与 Picker 解耦。
+        config = lib.generators.mkLuaInline ''
+          function(opts)
+            if not opts.cwd then
+              local ok, root = pcall(function()
+                return require("chenhun.project_root").get_project_root()
+              end)
+
+              if ok and root then
+                opts.cwd = root
+              end
+            end
+
+            return opts
+          end
+        '';
+
         layouts = {
           default = {
             layout = {
@@ -33,7 +58,7 @@
       dashboard = {
         enabled = true;
         sections = [
-          { section = "header"; }
+          {section = "header";}
           {
             icon = "󰈞 ";
             title = "";
@@ -95,19 +120,20 @@
 
   keymaps = [
     # ====================== File Explorer（文件树，原 nvim-tree 键位）======================
-    (mkKeymapd [ "n" ] "<leader>ee" ":lua Snacks.explorer()<CR>" "切换文件树显示")
-    (mkKeymapd [ "n" ] "<leader>ef" ":lua Snacks.explorer({ auto_jump = true })<CR>" "在文件树中定位当前文件")
-    (mkKeymapd [ "n" ] "<leader>ec"
+    (mkKeymapd ["n"] "<leader>ee" ":lua Snacks.explorer()<CR>" "切换文件树显示")
+    (mkKeymapd ["n"] "<leader>ef" ":lua Snacks.explorer({ auto_jump = true })<CR>" "在文件树中定位当前文件")
+    (
+      mkKeymapd ["n"] "<leader>ec"
       ":lua Snacks.explorer({ win = { input = { keys = { ['h'] = 'explorer_up' } } } })<CR>"
       "折叠/进入上级目录"
     )
-    (mkKeymapd [ "n" ] "<leader>er" ":lua Snacks.explorer()<CR>" "刷新文件树")
+    (mkKeymapd ["n"] "<leader>er" ":lua Snacks.explorer()<CR>" "刷新文件树")
 
     # ====================== Search / Picker（原 Telescope 键位）======================
-    (mkKeymapd [ "n" ] "<leader>ff" "<cmd>lua Snacks.picker.files()<CR>" "模糊查找当前目录下的文件")
-    (mkKeymapd [ "n" ] "<leader>fo" "<cmd>lua Snacks.picker.recent()<CR>" "查找最近打开的文件")
-    (mkKeymapd [ "n" ] "<leader>fs" "<cmd>lua Snacks.picker.grep()<CR>" "在当前目录中搜索字符串")
-    (mkKeymapd [ "n" ] "<leader>fc" "<cmd>lua Snacks.picker.grep_word()<CR>" "搜索光标下的字符串")
-    (mkKeymapd [ "n" ] "<leader>ft" "<cmd>TodoTrouble<CR>" "查找待办事项（TODO）")
+    (mkKeymapd ["n"] "<leader>ff" "<cmd>lua Snacks.picker.files()<CR>" "模糊查找当前目录下的文件")
+    (mkKeymapd ["n"] "<leader>fo" "<cmd>lua Snacks.picker.recent()<CR>" "查找最近打开的文件")
+    (mkKeymapd ["n"] "<leader>fs" "<cmd>lua Snacks.picker.grep()<CR>" "在当前目录中搜索字符串")
+    (mkKeymapd ["n"] "<leader>fc" "<cmd>lua Snacks.picker.grep_word()<CR>" "搜索光标下的字符串")
+    (mkKeymapd ["n"] "<leader>ft" "<cmd>TodoTrouble<CR>" "查找待办事项（TODO）")
   ];
 }

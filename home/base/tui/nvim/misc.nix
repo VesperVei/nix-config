@@ -2,7 +2,8 @@
 # - substitute / auto-session / vim-suda / tiny-inline-diagnostic / nvim-tmux-navigator：
 #   nvf 无对应模块 → extraPlugins + 手动 setup。
 # - nvim-surround 用 nvf 原生 utility.surround（mini.surround 替代 nvim-surround）。
-# - chenhun.python_venv.lua：本仓库 lua/chenhun/ 提供，经 extraLuaFiles 加入 rtp。
+# - chenhun.python_venv.lua：本仓库 lua/chenhun/ 提供，经 default.nix 的
+#   xdg.configFile 落到 $XDG_CONFIG_HOME/nvim/lua/ 后由 require 加载。
 {
   pkgs,
   ...
@@ -88,17 +89,21 @@
       package = pkgs.vimPlugins.vim-suda;
     };
 
-    # nvim-tmux-navigator：nvim 与 tmux 窗口无缝跳转。
+    # nvim-tmux-navigator：nvim 与 tmux 窗口无缝跳转（插件默认 <C-hjkl> 键位）。
     nvim-tmux-navigator = {
       package = pkgs.vimPlugins.vim-tmux-navigator;
-      setup = ''
-        vim.g.tmux_navigator_no_mappings = 1
-      '';
     };
   };
 
-  # python venv lua 模块：追加到 runtimepath，供 lualine 组件与 <leader>p* 键位 require。
-  extraLuaFiles = [
-    (builtins.toString ./lua/chenhun/python_venv.lua)
-  ];
+  # 自定义 Lua 模块（chenhun.*）：不在此处声明（nvf 的 extraLuaFiles 仅逐文件 dofile，
+  # 不进 rtp、无法 require），改由 default.nix 的 xdg.configFile 落到
+  # $XDG_CONFIG_HOME/nvim/lua/。该目录不在 nvf wrapper 的 rtp 内，故此处统一追加 rtp
+  # 并预加载（rtp append 只做一次，模块自身的 autocmd 副作用随之生效）。
+  # - python_venv：LspAttach 桥接 basedpyright venv 设置。
+  # - project_root：项目根检测（git → lsp → markers → cwd），供 snacks picker 等调用。
+  luaConfigRC.lua-modules-preload = ''
+    vim.opt.runtimepath:append(vim.fn.expand("~/.config/nvim"))
+    pcall(require, "chenhun.python_venv")
+    pcall(require, "chenhun.project_root")
+  '';
 }

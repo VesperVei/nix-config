@@ -187,7 +187,8 @@ in
         lualine_c = [
           {
             # python venv 组件（chenhun.python_venv），仅 py 文件显示；惰性 require。
-            "__raw" = ''
+            # mkLuaInline：lualine 组件为自由 Lua table（含 function），必须内联。
+            __unkeyed-1 = mkLuaInline ''
               {
                 function() return require('chenhun.python_venv').lualine_component() end,
                 color = { fg = '#9ece6a', gui = 'bold' },

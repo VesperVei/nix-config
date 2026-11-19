@@ -12,6 +12,14 @@
 #
 # 高亮组定义全部集中在 colorscheme.nix（earlyHighlights）。
 {
+  lib,
+  ...
+}:
+let
+  # 嵌套在 attrset 深处的 Lua 值：__raw 不会被 nvf 解析，必须用 mkLuaInline。
+  luaInline = lib.generators.mkLuaInline;
+in
+{
   visuals.indent-blankline = {
     enable = true;
     setupOpts = {
@@ -68,8 +76,8 @@
       draw = {
         priority = 2;
         delay = 40;
-        animation.__raw = "require('mini.indentscope').gen_animation.none()";
-        predicate.__raw = "function(scope) return not scope.body.is_incomplete end";
+        animation = luaInline "require('mini.indentscope').gen_animation.none()";
+        predicate = luaInline "function(scope) return not scope.body.is_incomplete end";
       };
       options = {
         # none：不依赖上下边界行，scope 就是"光标所在缩进层级的连续行段"。
