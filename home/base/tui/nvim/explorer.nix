@@ -5,7 +5,9 @@
   lib,
   mkKeymapd,
   ...
-}: {
+}: let
+  inherit (lib.generators) mkLuaInline;
+in {
   utility.snacks-nvim = {
     enable = true;
     setupOpts = {
@@ -19,6 +21,49 @@
 
       picker = {
         enabled = true;
+
+        # 文件已在当前 tab 某窗口打开时，直接复用该窗口（不重复开）。
+        jump.reuse_win = true;
+
+        # ===== Smart Open（nvim-tree 式打开体验，方案出自 snacks Discussion #2758）=====
+        # 陷阱：不能通过 sources.explorer.confirm 覆盖 —— explorer 源的 config 回调
+        # （snacks/picker/source/explorer.lua M.setup）在用户配置合并之后强制把
+        # actions.confirm 重置回内置实现，用户 confirm 会被静默丢弃。
+        # 正确做法：定义新 action（smart_open）并替换键位绑定。
+        sources.explorer = {
+          # 智能打开：目录 → 内置 confirm（展开/折叠）；文件 → pick_win + jump 链。
+          # pick_win（picker/util/init.lua:447）当前 tab 仅 1 个非 snacks 窗口时
+          # 静默直达；2+ 窗口时浮出 asdfghjkl 字母标签，选中的窗口被新文件覆盖。
+          # 用户取消字母选择（返回 true）时不打开任何文件。
+          actions.smart_open = mkLuaInline ''
+             function(picker, item)
+               if not item then
+                 return
+               end
+               if not item.dir then
+                 local ok = picker:action({ "pick_win", "jump" })
+                 if ok then
+                   return
+                 end
+                 return
+               end
+               picker:action("confirm")
+             end
+          '';
+
+          # 键位替换（仅 explorer 源内生效，不影响其他 picker）：
+          # input 窗口 <CR>（默认 confirm）、list 窗口 <CR> 与 l（默认均为 confirm）。
+          win = {
+            input.keys."<CR>" = {
+              "@1" = "smart_open";
+              mode = [ "n" "i" ];
+            };
+            list.keys = {
+              "<CR>" = "smart_open";
+              "l" = "smart_open";
+            };
+          };
+        };
 
         # 全局动态注入项目根目录：每次创建 Picker 时执行（见 snacks
         # picker/config/init.lua 的 config 回调链），仅当调用方未显式

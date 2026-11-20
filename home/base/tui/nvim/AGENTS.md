@@ -88,6 +88,31 @@ snacks picker 的 cwd 默认 `vim.fn.getcwd(0)`（**无项目根检测**）。�
 - 键位层**不需要**逐个传 cwd，勿再往 `<leader>ff/fs/fc` 加根检测逻辑
 - dashboard 打开 picker 时无文件上下文 → 回退 cwd，属正常降级
 
+## 5.1. Smart Open：explorer 回车的 nvim-tree 式体验
+
+用户要的语义（复刻 nvim-tree window_picker）：文件树对**文件**按 Enter 时，
+当前 tab 仅 1 个非 snacks 窗口 → 静默直达；2+ 窗口 → 弹 `asdfghjkl` 字母标签，
+选中的窗口被新文件覆盖；**目录**按 Enter → 照常展开/折叠；取消字母选择 → 什么都不打开。
+
+实现（explorer.nix `sources.explorer`）：
+
+- **陷阱：`sources.explorer.confirm` 会被静默丢弃**。explorer 源的 config 回调
+  （`snacks/picker/source/explorer.lua` 的 `M.setup`）在用户配置合并之后强制
+  `actions.confirm = 内置实现`（目录展开 / 搜索中跳转 / 文件 jump），覆盖用户 confirm。
+  **不要**再尝试用 confirm 覆盖 explorer 的回车行为。
+- 正确做法（出自 snacks Discussion #2758）：定义**新 action** `smart_open`
+  （文件 → `picker:action({"pick_win","jump"})`；目录 → `picker:action("confirm")`），
+  再替换 explorer 源内键位：`win.input.keys."<CR>"`、`win.list.keys."<CR>"` 与 `"l"`
+  （后两者默认也是 confirm，必须一并替换）。仅 explorer 源内生效，不影响其他 picker。
+- `pick_win` 的窗口统计语义：**数的是窗口不是 buffer**（`nvim_tabpage_list_wins`，
+  排除浮窗与 snacks filetype）。单窗口多 buffer 的场景不弹字母——这是 snacks 设计，
+  nvim-tree 的 window_picker 同样如此（其 `pick_win_id` 单窗口也静默直达）。
+- `jump.reuse_win = true`：文件已在当前 tab 某窗口打开时直接复用该窗口。
+- 键位绑定里的无键位置值用 `"@1"`（nvf 的 `toLuaObject` 只认 `@` 前缀键；
+  `__unkeyed-1` 是 nixvim 语法，nvf 会渲染成字面键导致组件解析失败）。
+- 手动等价触发（终端不透传 `<S-CR>` 时的替代命令，等同内置 `<S-CR>` 动作链）：
+  `:lua Snacks.picker.get({source="explorer"})[1]:action({"pick_win","jump"})`
+
 ## 6. blink-cmp（cmp.nix）——snippet preset
 
 `snippets.preset` 必须与实际安装的 snippet 引擎一致。曾误设 `mini_snippets` 但从未
