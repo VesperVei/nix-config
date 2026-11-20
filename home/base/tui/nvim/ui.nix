@@ -1,138 +1,13 @@
 # UI 层：bufferline / lualine / dropbar / noice / which-key / todo-comments。
-# bufferline Tab 高亮（TokyoNight 全透明设计）归本模块所有。
-{
-  lib,
-  mkKeymapd,
-  toLuaObject,
-  ...
-}:
-let
+# 主题配色走 catppuccin 默认集成，无定制高亮。
+{lib, ...}: let
   inherit (lib.generators) mkLuaInline;
-  # Bufferline Tab 视觉 —— TokyoNight Night palette（blue #7aa2f7 主强调、
-  # magenta #bb9af7 蓝紫辅助、comment #565f89 未选中、fg_gutter #3b4261 分隔）。
-  # Tab 模式：选中 Tab 用主强调指示线 + 亮前景；未选中全部透明背景，靠前景色分层。
-  bufferlineHighlights = {
-    BufferLineFill = {
-      bg = "NONE";
-    };
-    BufferLineBackground = {
-      fg = "#565f89";
-      bg = "NONE";
-    };
-    BufferLineBuffer = {
-      fg = "#565f89";
-      bg = "NONE";
-    };
-    BufferLineTab = {
-      fg = "#565f89";
-      bg = "NONE";
-    };
-    BufferLineCloseButton = {
-      fg = "#565f89";
-      bg = "NONE";
-    };
-    BufferLineModified = {
-      fg = "#e0af68";
-      bg = "NONE";
-    };
-    BufferLineModifiedVisible = {
-      fg = "#e0af68";
-      bg = "NONE";
-    };
-    BufferLineError = {
-      fg = "#f7768e";
-      bg = "NONE";
-    };
-    BufferLineErrorDiagnostic = {
-      fg = "#f7768e";
-      bg = "NONE";
-    };
-    BufferLineWarn = {
-      fg = "#e0af68";
-      bg = "NONE";
-    };
-    BufferLineWarnDiagnostic = {
-      fg = "#e0af68";
-      bg = "NONE";
-    };
-    BufferLineSeparator = {
-      fg = "#3b4261";
-      bg = "NONE";
-    };
-    BufferLineSeparatorSelected = {
-      fg = "#3b4261";
-      bg = "NONE";
-    };
-    BufferLineSeparatorVisible = {
-      fg = "#3b4261";
-      bg = "NONE";
-    };
-    BufferLineTabVisible = {
-      fg = "#a9b1d6";
-      bg = "NONE";
-    };
-    BufferLineBufferVisible = {
-      fg = "#a9b1d6";
-      bg = "NONE";
-    };
-    BufferLineCloseButtonVisible = {
-      fg = "#a9b1d6";
-      bg = "NONE";
-    };
-    BufferLineTabSelected = {
-      fg = "#7aa2f7";
-      bg = "NONE";
-      bold = true;
-    };
-    BufferLineBufferSelected = {
-      fg = "#7aa2f7";
-      bg = "NONE";
-      bold = true;
-    };
-    BufferLineCloseButtonSelected = {
-      fg = "#7aa2f7";
-      bg = "NONE";
-    };
-    BufferLineModifiedSelected = {
-      fg = "#e0af68";
-      bg = "NONE";
-      bold = true;
-    };
-    BufferLineIndicatorSelected = {
-      fg = "#7aa2f7";
-      bg = "NONE";
-    };
-    BufferLineDuplicate = {
-      fg = "#565f89";
-      bg = "NONE";
-      italic = true;
-    };
-    BufferLineDuplicateVisible = {
-      fg = "#a9b1d6";
-      bg = "NONE";
-      italic = true;
-    };
-    BufferLineDuplicateSelected = {
-      fg = "#c0caf5";
-      bg = "NONE";
-      italic = true;
-    };
-    BufferLineOffset = {
-      fg = "#bb9af7";
-      bg = "NONE";
-    };
-    BufferLineOffsetSeparator = {
-      fg = "#3b4261";
-      bg = "NONE";
-    };
-  };
-in
-{
+in {
   # ===== 图标（bufferline / lualine / snacks / dropbar 共用）=====
   visuals.nvim-web-devicons.enable = true;
 
   # ===== 状态栏（lualine）=====
-  # theme = "auto"（tokyonight 官方 lualine 主题，蓝主色 #7aa2f7、低饱和分区）。
+  # theme = "auto"：跟随 colorscheme（catppuccin 官方 lualine 主题）。
   statusline.lualine = {
     enable = true;
     setupOpts = {
@@ -148,7 +23,9 @@ in
           left = "";
           right = "";
         };
-        disabled_filetypes.statusline = [ "snacks_dashboard" ];
+        # 注意：不要禁用 snacks_dashboard —— lualine 在 disabled 文件类型下会直接
+        # 把 statusline 清空，dashboard 上就会出现「底部什么都没有」。
+        disabled_filetypes.statusline = [];
         ignore_focus = [
           "snacks_picker"
           "snacks_picker_input"
@@ -158,7 +35,7 @@ in
       sections = {
         lualine_a = [
           {
-            "__unkeyed-1" = "mode";
+            "@1" = "mode";
             separator = {
               left = "";
             };
@@ -169,14 +46,11 @@ in
         ];
         lualine_b = [
           {
-            "__unkeyed-1" = "branch";
+            "@1" = "branch";
             icon = "";
-            color = {
-              fg = "#bb9af7";
-            };
           }
           {
-            "__unkeyed-1" = "diff";
+            "@1" = "diff";
             symbols = {
               added = " ";
               modified = " ";
@@ -188,51 +62,65 @@ in
           {
             # python venv 组件（chenhun.python_venv），仅 py 文件显示；惰性 require。
             # mkLuaInline：lualine 组件为自由 Lua table（含 function），必须内联。
-            __unkeyed-1 = mkLuaInline ''
-              {
-                function() return require('chenhun.python_venv').lualine_component() end,
-                color = { fg = '#9ece6a', gui = 'bold' },
-                cond = function() return vim.bo.filetype == 'python' end,
-              }
+            "@1" = mkLuaInline ''
+              function() return require('chenhun.python_venv').lualine_component() end,
+              cond = function() return vim.bo.filetype == 'python' end,
             '';
           }
           {
-            "__unkeyed-1" = "filename";
+            "@1" = "filename";
             file_status = true;
             path = 1;
-            color = {
-              fg = "#e0af68";
-              gui = "italic";
-            };
           }
         ];
         lualine_x = [
           {
-            "__unkeyed-1" = "diagnostics";
+            "@1" = "diagnostics";
+            sources = ["nvim_lsp" "nvim_diagnostic"];
             symbols = {
               error = " ";
               warn = " ";
               info = " ";
               hint = "󰌵 ";
             };
+            colored = true;
+            update_in_insert = false;
+            always_visible = false;
           }
           {
-            "__unkeyed-1" = "filetype";
-            colored = true;
-            icon_only = false;
-            icon = {
-              align = "left";
-            };
-            color = {
-              fg = "#7aa2f7";
-              gui = "bold";
-            };
+            # 当前 buffer 已 attach 的 LSP 名（多个用逗号拼接）。
+            # lualine 组件是自由 Lua table（含 function），必须内联。
+            "@1" = mkLuaInline ''
+              function()
+                local excluded = {
+                  toggleterm = true,
+                  snacks_dashboard = true,
+                  NvimTree = true,
+                  ["neo-tree"] = true,
+                  TelescopePrompt = true,
+                }
+                if excluded[vim.bo.filetype] then return "" end
+
+                local clients = vim.lsp.get_clients({ bufnr = vim.api.nvim_get_current_buf() })
+                local names = {}
+                for _, client in ipairs(clients) do
+                  table.insert(names, client.name)
+                end
+                if #names == 0 then return "No Active LSP" end
+                return table.concat(names, ", ")
+              end,
+              icon = " ",
+            '';
           }
         ];
-        lualine_y = [ { "__unkeyed-1" = "progress"; } ];
+        lualine_y = [
+          {"@1" = "filetype";}
+          {"@1" = "encoding";}
+          {"@1" = "progress";}
+        ];
         lualine_z = [
           {
-            "__unkeyed-1" = "location";
+            "@1" = "location";
             separator = {
               right = "";
             };
@@ -252,12 +140,25 @@ in
       options = {
         mode = "tabs";
         diagnostics = "nvim_lsp";
-        always_show_bufferline = false;
+        always_show_bufferline = true;
         separator_style = "slant";
         show_buffer_close_icons = false;
         show_close_icon = false;
         buffer_close_icon = "󰅖";
         modified_icon = "●";
+        # 顶部是 tab 而不是 buffer 时，始终展示「文件名」并带文件类型图标。
+        show_buffer_icons = true;
+
+        # tabs 模式下 bufferline 自己用 tabpage 变量 name 作为标题（默认是 tab 序号）。
+        # 这里统一改成「当前 tab 的焦点 buffer 的相对路径」，跨目录同名文件也不会混淆。
+        name_formatter = mkLuaInline ''
+          function(tab)
+            local bufnr = vim.api.nvim_win_get_buf(vim.api.nvim_tabpage_get_win(tab.tabnr))
+            local name = vim.api.nvim_buf_get_name(bufnr)
+            if name == "" then return nil end
+            return vim.fn.fnamemodify(name, ":t")
+          end
+        '';
 
         close_command = mkLuaInline ''
           function(n)
@@ -289,11 +190,57 @@ in
           {
             # snacks explorer filetype（替代原 NvimTree offset）。
             filetype = "snacks_layout_box";
-            text = "File Explorer";
+            text = "Explorer";
             highlight = "BufferLineOffset";
             text_align = "center";
           }
         ];
+      };
+
+      # Tab 样式：未选中低饱和、选中用 sky 色 + 粗体，分隔符用 surface1 弱化，
+      # 与 catppuccin mocha 的 bufferline 集成保持同一套色板（不做 TokyoNight 回调）。
+      highlights = {
+        fill = {
+          bg = "NONE";
+        };
+        background = {
+          fg = "#6c7086";
+          bg = "NONE";
+        };
+        tab = {
+          fg = "#6c7086";
+          bg = "NONE";
+        };
+        tab_selected = {
+          fg = "#89dceb";
+          bg = "NONE";
+          bold = true;
+        };
+        tab_separator = {
+          fg = "#45475a";
+          bg = "NONE";
+        };
+        tab_separator_selected = {
+          fg = "#45475a";
+          bg = "NONE";
+        };
+        tab_close = {
+          fg = "#f38ba8";
+          bg = "NONE";
+        };
+        modified = {
+          fg = "#f9e2af";
+          bg = "NONE";
+        };
+        modified_selected = {
+          fg = "#f9e2af";
+          bg = "NONE";
+          bold = true;
+        };
+        offset_separator = {
+          fg = "#45475a";
+          bg = "NONE";
+        };
       };
     };
   };
@@ -303,6 +250,19 @@ in
     enable = true;
     setupOpts = {
       icons.enable = true;
+      # path source 默认以窗口 cwd 为基准向上列路径（winbar 会从家目录一路列下来）。
+      # 注入 chenhun.project_root（与 snacks picker 同源）：git → LSP → markers → cwd。
+      sources.path.relative_to = mkLuaInline ''
+        function(buf, win)
+          local ok, root = pcall(
+            require("chenhun.project_root").get_project_root,
+            { bufnr = buf }
+          )
+          if ok and root then return root end
+          local cwd_ok, cwd = pcall(vim.fn.getcwd, win)
+          return cwd_ok and cwd or vim.fn.getcwd()
+        end
+      '';
     };
   };
 
@@ -330,23 +290,4 @@ in
 
   # ===== TODO 注释高亮 =====
   notes.todo-comments.enable = true;
-
-  # bufferline Tab 高亮 + ColorScheme 自动重放（在其自身重设之后收尾）。
-  luaConfigRC.bufferline-highlights = ''
-    do
-      local hl = ${toLuaObject bufferlineHighlights}
-      for k, v in pairs(hl) do vim.api.nvim_set_hl(0, k, v) end
-    end
-    local group = vim.api.nvim_create_augroup("chenhun_bufferline", { clear = true })
-    local function apply()
-      local hl = ${toLuaObject bufferlineHighlights}
-      for k, v in pairs(hl) do vim.api.nvim_set_hl(0, k, v) end
-    end
-    -- bufferline 自身在 ColorScheme 中会重设自己的高亮，需在其之后收尾。
-    vim.api.nvim_create_autocmd("ColorScheme", {
-      group = group,
-      desc = "Reapply bufferline tab highlights after colorscheme change",
-      callback = function() vim.schedule(apply) end,
-    })
-  '';
 }

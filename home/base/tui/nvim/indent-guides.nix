@@ -100,14 +100,15 @@ in
   # mini 启动时用 { default = true } 定义 MiniIndentscopeSymbol，且每次 ColorScheme
   # 都重新按 default 链接到 Delimiter；需在 mini 自己的 ColorScheme 回调之后重设该组，
   # 否则主题切换后丢色。（mini 会接管 ii/ai/[i/]i。）
+  # 色值与 colorscheme.nix 的 earlyHighlights.MiniIndentscopeSymbol 保持一致。
   luaConfigRC.indent-guides-highlights = ''
     local group = vim.api.nvim_create_augroup("chenhun_indent_guides", { clear = true })
     vim.api.nvim_create_autocmd("ColorScheme", {
       group = group,
       desc = "Reapply mini.indentscope symbol palette after colorscheme change",
       callback = function()
-        vim.api.nvim_set_hl(0, "MiniIndentscopeSymbol", { fg = "#4a72c4" })
-        vim.api.nvim_set_hl(0, "MiniIndentscopeSymbolOff", { fg = "#4a72c4" })
+        vim.api.nvim_set_hl(0, "MiniIndentscopeSymbol", { fg = "#7aa2f7" })
+        vim.api.nvim_set_hl(0, "MiniIndentscopeSymbolOff", { fg = "#7aa2f7" })
       end,
     })
   '';
