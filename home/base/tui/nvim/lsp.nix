@@ -12,6 +12,41 @@
   lsp = {
     enable = true;
 
+    # ===== 屏蔽 nvf LSP/trouble 模块的 <leader>l* 默认键位 =====
+    # 这些默认键（lgd/lgD/lgt/lgi/lgr/lgn/lgp/lh/ls/ln/la/lf/le/lH/lS/lw*
+    # 及 trouble 的 lwd/ld/lr）带 desc 被 which-key 收录，使 <leader>lg 成为
+    # 歧义前缀——按 <leader>lg（LazyGit）会弹 which-key 等待后续键而非直达。
+    # mkMappingOption 是 nullOr str，设 null 即不注册该键。
+    # 功能无损：等价键在 keymaps.nix（gd/gD/gi/gt/gR/[d/]d/K/<leader>ca/
+    # <leader>rn/<leader>mp/<leader>D/<leader>d），document symbols 走 <leader>x 组。
+    mappings = {
+      goToDefinition = null;
+      goToDeclaration = null;
+      goToType = null;
+      listImplementations = null;
+      listReferences = null;
+      nextDiagnostic = null;
+      previousDiagnostic = null;
+      openDiagnosticFloat = null;
+      documentHighlight = null;
+      listDocumentSymbols = null;
+      addWorkspaceFolder = null;
+      removeWorkspaceFolder = null;
+      listWorkspaceFolders = null;
+      listWorkspaceSymbols = null;
+      hover = null;
+      signatureHelp = null;
+      renameSymbol = null;
+      codeAction = null;
+      format = null;
+      toggleFormatOnSave = null;
+    };
+    trouble.mappings = {
+      workspaceDiagnostics = null;
+      documentDiagnostics = null;
+      lspReferences = null;
+    };
+
     formatOnSave = true;
     inlayHints.enable = true;
 
