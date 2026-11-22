@@ -15,6 +15,11 @@
   # 彩虹括号（高亮组在 colorscheme.nix）。
   visuals.rainbow-delimiters.enable = true;
 
+  extraPackages = [
+    pkgs.age
+    pkgs.nix
+  ];
+
   extraPlugins = {
     # tiny-inline-diagnostic：行内诊断（modern preset + 透明背景，取代 virtual_text）。
     tiny-inline-diagnostic = {
@@ -107,5 +112,8 @@
     vim.opt.runtimepath:append(vim.fn.expand("~/.config/nvim"))
     pcall(require, "chenhun.python_venv")
     pcall(require, "chenhun.project_root")
+    pcall(function()
+      require("chenhun.age").setup()
+    end)
   '';
 }

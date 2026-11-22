@@ -17,7 +17,11 @@
 ## 使用流程
 
 ```bash
-# 改密文（在 ~/nix-secrets 仓库）
+# 改密文（推荐在 Neovim 中浏览/编辑）
+nvim
+# <leader>aa 浏览；打开后直接编辑；:w 原子加密写回；:AgeClose 安全关闭
+
+# 命令行仍可用，但不再依赖仓库中的局限性别名
 cd ~/nix-secrets && agenix -e <secret>.age
 
 # 提交推送密文仓库后，本仓库不需要改（除非新增点位）
