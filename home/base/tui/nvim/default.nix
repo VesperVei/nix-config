@@ -95,6 +95,7 @@ in
   # 故文件放到 $XDG_CONFIG_HOME/nvim/lua/ 后由 misc.nix 的 luaConfigRC 追加 rtp 并预加载。
   xdg.configFile."nvim/lua/chenhun/python_venv.lua".source = ./lua/chenhun/python_venv.lua;
   xdg.configFile."nvim/lua/chenhun/project_root.lua".source = ./lua/chenhun/project_root.lua;
+  xdg.configFile."nvim/lua/chenhun/age.lua".source = ./lua/chenhun/age.lua;
 
   programs.nvf.settings.vim = lib.mkMerge [
     { package = pkgs.neovim-unwrapped; }
