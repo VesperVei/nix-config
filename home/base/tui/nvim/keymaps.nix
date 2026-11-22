@@ -7,36 +7,33 @@
   mkKeymaps,
   mkKeymapr,
   ...
-}:
-let
+}: let
   # treesitter textobjects 包装：无 parser 时 notify 而非抛 E5108（score nil）。
   # mod = select | move；call = 对应模块方法调用（不含 require 前缀）。
   ts = mod: call: "<cmd>lua local ok,p = pcall(vim.treesitter.get_parser, 0); if not (ok and p) then vim.notify('当前文件类型无 treesitter parser，textobject 不可用', vim.log.levels.WARN); else require('nvim-treesitter-textobjects.${mod}').${call} end<CR>";
-in
-{
+in {
   keymaps = [
     # ====================== General（通用）======================
-    (mkKeymapd [ "i" ] "jk" "<ESC>" "退出插入模式（jk）")
-    (mkKeymapd [ "n" ] "<leader>nh" ":nohl<CR>" "清除搜索高亮")
-    (mkKeymapd [ "n" ] "<leader>+" "<C-a>" "数字加一")
-    (mkKeymapd [ "n" ] "<leader>-" "<C-x>" "数字减一")
-    (mkKeymapd [ "n" ] "<leader>sv" "<C-w>v" "垂直分屏")
-    (mkKeymapd [ "n" ] "<leader>sh" "<C-w>s" "水平分屏")
-    (mkKeymapd [ "n" ] "<leader>se" "<C-w>=" "均分窗口大小")
-    (mkKeymapd [ "n" ] "<leader>sx" "<cmd>close<CR>" "关闭当前分屏")
+    (mkKeymapd ["i"] "jk" "<ESC>" "退出插入模式（jk）")
+    (mkKeymapd ["n"] "<leader>nh" ":nohl<CR>" "清除搜索高亮")
+    (mkKeymapd ["n"] "<leader>+" "<C-a>" "数字加一")
+    (mkKeymapd ["n"] "<leader>-" "<C-x>" "数字减一")
+    (mkKeymapd ["n"] "<leader>sv" "<C-w>v" "垂直分屏")
+    (mkKeymapd ["n"] "<leader>sh" "<C-w>s" "水平分屏")
+    (mkKeymapd ["n"] "<leader>se" "<C-w>=" "均分窗口大小")
+    (mkKeymapd ["n"] "<leader>sx" "<cmd>close<CR>" "关闭当前分屏")
 
     # ====================== Tabs（标签页）======================
-    (mkKeymapd [ "n" ] "<leader>to" "<cmd>tabnew<CR>" "新建标签页")
-    (mkKeymapd [ "n" ] "<leader>tx" "<cmd>tabclose<CR>" "关闭当前标签页")
-    (mkKeymapd [ "n" ] "<leader>tn" "<cmd>tabn<CR>" "下一个标签页")
-    (mkKeymapd [ "n" ] "<leader>tp" "<cmd>tabp<CR>" "上一个标签页")
-    (mkKeymapd [ "n" ] "<leader>tf" "<cmd>tabnew %<CR>" "当前文件在新标签页打开")
+    (mkKeymapd ["n"] "<leader>to" "<cmd>tabnew<CR>" "新建标签页")
+    (mkKeymapd ["n"] "<leader>tx" "<cmd>tabclose<CR>" "关闭当前标签页")
+    (mkKeymapd ["n"] "<leader>tn" "<cmd>tabn<CR>" "下一个标签页")
+    (mkKeymapd ["n"] "<leader>tp" "<cmd>tabp<CR>" "上一个标签页")
+    (mkKeymapd ["n"] "<leader>tf" "<cmd>tabnew %<CR>" "当前文件在新标签页打开")
 
     # ====================== Auto Session（会话管理）======================
-    (mkKeymapd [ "n" ] "<leader>wr" "<cmd>SessionRestore<CR>" "恢复当前目录的会话")
-    (mkKeymapd [ "n" ] "<leader>ws" "<cmd>SessionSave<CR>" "保存当前目录的会话")
-    (mkKeymapd [ "n" ] "<leader>wf" "<cmd>SessionSearch<CR>" "搜索、恢复或删除已保存会话")
-    (mkKeymapd [ "n" ] "<leader>wa" "<cmd>Autosession toggle<CR>" "切换会话自动保存")
+    (mkKeymapd ["n"] "<leader>wr" "<cmd>SessionRestore<CR>" "恢复当前目录的会话")
+    (mkKeymapd ["n"] "<leader>ws" "<cmd>SessionSave<CR>" "保存当前目录的会话")
+    (mkKeymapd ["n"] "<leader>wf" "<cmd>SessionSearch<CR>" "搜索、恢复或删除已保存会话")
 
     # ====================== Python Venv（Python 虚拟环境）======================
     (mkKeymapd [
@@ -45,103 +42,111 @@ in
     (mkKeymapd [
       "n"
     ] "<leader>pr" "<cmd>lua require('chenhun.python_venv').set_venv(nil)<CR>" "退出当前 Python 虚拟环境")
-    (mkKeymapd [ "n" ] "<leader>ps" "<cmd>lua require('chenhun.python_venv').show_session_status()<CR>"
+    (
+      mkKeymapd ["n"] "<leader>ps" "<cmd>lua require('chenhun.python_venv').show_session_status()<CR>"
       "查看当前 Neovim 的 Python/LSP 状态"
     )
 
     # ====================== Inlay Hints（类型提示）======================
     # 仅切换当前 buffer；只有支持 textDocument/inlayHint 的 LSP（如 lua_ls/clangd）会实际显示。
-    (mkKeymapd [ "n" ] "<leader>uh"
+    (
+      mkKeymapd ["n"] "<leader>uh"
       "<cmd>lua vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 })<CR>"
       "切换 Inlay Hints 显示"
     )
 
     # ====================== Dropbar（面包屑导航）======================
-    (mkKeymapd [ "n" ] "<leader>;" "<cmd>lua require('dropbar.api').pick()<CR>" "选择 winbar 中的符号")
-    (mkKeymapd [ "n" ] "[;" "<cmd>lua require('dropbar.api').goto_context_start()<CR>" "跳到当前上下文开头")
-    (mkKeymapd [ "n" ] "];" "<cmd>lua require('dropbar.api').select_next_context()<CR>" "选择下一个上下文")
+    (mkKeymapd ["n"] "<leader>;" "<cmd>lua require('dropbar.api').pick()<CR>" "选择 winbar 中的符号")
+    (mkKeymapd ["n"] "[;" "<cmd>lua require('dropbar.api').goto_context_start()<CR>" "跳到当前上下文开头")
+    (mkKeymapd ["n"] "];" "<cmd>lua require('dropbar.api').select_next_context()<CR>" "选择下一个上下文")
 
     # ====================== Noice（消息与通知）======================
-    (mkKeymapd [ "n" ] "<leader>nn" "<cmd>Noice<CR>" "打开 Noice 面板")
-    (mkKeymapd [ "n" ] "<leader>nl" "<cmd>Noice last<CR>" "查看上一条 Noice 消息")
-    (mkKeymapd [ "n" ] "<leader>na" "<cmd>Noice all<CR>" "查看所有 Noice 消息")
-    (mkKeymapd [ "n" ] "<leader>nd" "<cmd>Noice dismiss<CR>" "清除 Noice 通知")
+    (mkKeymapd ["n"] "<leader>nn" "<cmd>Noice<CR>" "打开 Noice 面板")
+    (mkKeymapd ["n"] "<leader>nl" "<cmd>Noice last<CR>" "查看上一条 Noice 消息")
+    (mkKeymapd ["n"] "<leader>na" "<cmd>Noice all<CR>" "查看所有 Noice 消息")
+    (mkKeymapd ["n"] "<leader>nd" "<cmd>Noice dismiss<CR>" "清除 Noice 通知")
 
     # ====================== TODO Comments（待办跳转）======================
-    (mkKeymapd [ "n" ] "]t" "<cmd>lua require('todo-comments').jump_next()<CR>" "跳转到下一个 TODO")
-    (mkKeymapd [ "n" ] "[t" "<cmd>lua require('todo-comments').jump_prev()<CR>" "跳转到上一个 TODO")
+    (mkKeymapd ["n"] "]t" "<cmd>lua require('todo-comments').jump_next()<CR>" "跳转到下一个 TODO")
+    (mkKeymapd ["n"] "[t" "<cmd>lua require('todo-comments').jump_prev()<CR>" "跳转到上一个 TODO")
 
     # ====================== Substitute（快速替换）======================
-    (mkKeymapd [ "n" ] "s" "<cmd>lua require('substitute').operator()<CR>" "按动作替换文本")
-    (mkKeymapd [ "n" ] "ss" "<cmd>lua require('substitute').line()<CR>" "替换当前行")
-    (mkKeymapd [ "n" ] "S" "<cmd>lua require('substitute').eol()<CR>" "替换至行尾")
-    (mkKeymapd [ "x" ] "s" "<cmd>lua require('substitute').visual()<CR>" "在可视模式下替换")
+    (mkKeymapd ["n"] "s" "<cmd>lua require('substitute').operator()<CR>" "按动作替换文本")
+    (mkKeymapd ["n"] "ss" "<cmd>lua require('substitute').line()<CR>" "替换当前行")
+    (mkKeymapd ["n"] "S" "<cmd>lua require('substitute').eol()<CR>" "替换至行尾")
+    (mkKeymapd ["x"] "s" "<cmd>lua require('substitute').visual()<CR>" "在可视模式下替换")
 
     # ====================== LazyGit ======================
     # toggleterm 无 :LazyGit 用户命令，nvf 暴露的是函数式 keymap，故直接调用 Terminal 实例。
-    (mkKeymapd [ "n" ] "<leader>lg"
+    (
+      mkKeymapd ["n"] "<leader>lg"
       "<cmd>lua require('toggleterm.terminal').Terminal:new({ cmd = 'lazygit', direction = 'float', close_on_exit = true }):toggle()<CR>"
       "打开 LazyGit"
     )
 
     # ====================== Formatting / Lint（格式化与检查）======================
-    (mkKeymapd [ "n" "v" ] "<leader>mp"
+    (
+      mkKeymapd ["n" "v"] "<leader>mp"
       "<cmd>lua require('conform').format({ lsp_fallback = true, async = false, timeout_ms = 1000 })<CR>"
       "格式化当前文件或所选内容"
     )
     # 原 <leader>l 与 <leader>lg（LazyGit）前缀冲突，改到 m 组。
-    (mkKeymapd [ "n" ] "<leader>ml" "<cmd>lua require('lint').try_lint()<CR>" "立即运行当前文件的代码检查")
+    (mkKeymapd ["n"] "<leader>ml" "<cmd>lua require('lint').try_lint()<CR>" "立即运行当前文件的代码检查")
 
     # ====================== Treesitter Textobjects（语法对象）======================
     # upstream 重构后 keymap 不再由 nvim-treesitter.configs 生成，改为显式 require 模块。
     # 无 parser 的文件类型下 textobjects 会抛 E5108（score nil），故统一走 ts 包装：
     # 先探 parser，缺失则 notify 提示，否则执行原操作。
-    (mkKeymapd [ "o" "x" ] "af" (ts "select" "select_textobject('@function.outer', 'textobjects')")
+    (mkKeymapd ["o" "x"] "af" (ts "select" "select_textobject('@function.outer', 'textobjects')")
       "选择函数外层")
-    (mkKeymapd [ "o" "x" ] "if" (ts "select" "select_textobject('@function.inner', 'textobjects')")
+    (mkKeymapd ["o" "x"] "if" (ts "select" "select_textobject('@function.inner', 'textobjects')")
       "选择函数内层")
-    (mkKeymapd [ "o" "x" ] "ac" (ts "select" "select_textobject('@class.outer', 'textobjects')")
+    (mkKeymapd ["o" "x"] "ac" (ts "select" "select_textobject('@class.outer', 'textobjects')")
       "选择类外层")
-    (mkKeymapd [ "o" "x" ] "ic" (ts "select" "select_textobject('@class.inner', 'textobjects')")
+    (mkKeymapd ["o" "x"] "ic" (ts "select" "select_textobject('@class.inner', 'textobjects')")
       "选择类内层")
-    (mkKeymapd [ "o" "x" ] "aa" (ts "select" "select_textobject('@parameter.outer', 'textobjects')")
+    (mkKeymapd ["o" "x"] "aa" (ts "select" "select_textobject('@parameter.outer', 'textobjects')")
       "选择参数外层")
-    (mkKeymapd [ "o" "x" ] "ia" (ts "select" "select_textobject('@parameter.inner', 'textobjects')")
+    (mkKeymapd ["o" "x"] "ia" (ts "select" "select_textobject('@parameter.inner', 'textobjects')")
       "选择参数内层")
-    (mkKeymapd [ "n" "x" "o" ] "]m" (ts "move" "goto_next_start('@function.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "]m" (ts "move" "goto_next_start('@function.outer', 'textobjects')")
       "跳到下一个函数开始")
-    (mkKeymapd [ "n" "x" "o" ] "]M" (ts "move" "goto_next_end('@function.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "]M" (ts "move" "goto_next_end('@function.outer', 'textobjects')")
       "跳到下一个函数结束")
-    (mkKeymapd [ "n" "x" "o" ] "[m" (ts "move" "goto_previous_start('@function.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "[m" (ts "move" "goto_previous_start('@function.outer', 'textobjects')")
       "跳到上一个函数开始")
-    (mkKeymapd [ "n" "x" "o" ] "[M" (ts "move" "goto_previous_end('@function.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "[M" (ts "move" "goto_previous_end('@function.outer', 'textobjects')")
       "跳到上一个函数结束")
-    (mkKeymapd [ "n" "x" "o" ] "]]" (ts "move" "goto_next_start('@class.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "]]" (ts "move" "goto_next_start('@class.outer', 'textobjects')")
       "跳到下一个类开始")
-    (mkKeymapd [ "n" "x" "o" ] "][" (ts "move" "goto_next_end('@class.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "][" (ts "move" "goto_next_end('@class.outer', 'textobjects')")
       "跳到下一个类结束")
-    (mkKeymapd [ "n" "x" "o" ] "[[" (ts "move" "goto_previous_start('@class.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "[[" (ts "move" "goto_previous_start('@class.outer', 'textobjects')")
       "跳到上一个类开始")
-    (mkKeymapd [ "n" "x" "o" ] "[]" (ts "move" "goto_previous_end('@class.outer', 'textobjects')")
+    (mkKeymapd ["n" "x" "o"] "[]" (ts "move" "goto_previous_end('@class.outer', 'textobjects')")
       "跳到上一个类结束")
 
     # ====================== vim suda（提权读写）======================
-    (mkKeymapd [ "n" ] "<leader>sw" "<cmd>SudaWrite<CR>" "sudo 写权限")
-    (mkKeymapd [ "n" ] "<leader>sr" "<cmd>SudaRead<CR>" "sudo 读权限")
+    (mkKeymapd ["n"] "<leader>sw" "<cmd>SudaWrite<CR>" "sudo 写权限")
+    (mkKeymapd ["n"] "<leader>sr" "<cmd>SudaRead<CR>" "sudo 读权限")
 
     # ====================== LSP（原 LspAttach 内注册，现全局声明）======================
-    (mkKeymapd [ "n" ] "gR" "<cmd>lua Snacks.picker.lsp_references()<CR>" "查看引用（LSP references）")
-    (mkKeymapd [ "n" ] "gD" "<cmd>lua vim.lsp.buf.declaration()<CR>" "跳转到声明")
-    (mkKeymapd [ "n" ] "gd" "<cmd>lua Snacks.picker.lsp_definitions()<CR>" "跳转到定义")
-    (mkKeymapd [ "n" ] "gi" "<cmd>lua Snacks.picker.lsp_implementations()<CR>" "跳转到实现")
-    (mkKeymapd [ "n" ] "gt" "<cmd>lua Snacks.picker.lsp_type_definitions()<CR>" "跳转到类型定义")
-    (mkKeymapd [ "n" "v" ] "<leader>ca" "<cmd>lua vim.lsp.buf.code_action()<CR>" "代码操作（Code Action）")
-    (mkKeymapd [ "n" ] "<leader>rn" "<cmd>lua vim.lsp.buf.rename()<CR>" "重命名符号")
-    (mkKeymapd [ "n" ] "<leader>D" "<cmd>Trouble diagnostics toggle filter.buf=0<CR>" "显示当前文件诊断信息")
-    (mkKeymapd [ "n" ] "<leader>d" "<cmd>lua vim.diagnostic.open_float()<CR>" "显示诊断浮窗")
-    (mkKeymapd [ "n" ] "[d" "<cmd>lua vim.diagnostic.goto_prev()<CR>" "上一个诊断")
-    (mkKeymapd [ "n" ] "]d" "<cmd>lua vim.diagnostic.goto_next()<CR>" "下一个诊断")
-    (mkKeymapd [ "n" ] "K" "<cmd>lua vim.lsp.buf.hover()<CR>" "悬停文档（Hover）")
-    (mkKeymapd [ "n" ] "<leader>rs" "<cmd>LspRestart<CR>" "重启 LSP")
+    (mkKeymapd ["n"] "gR" "<cmd>lua Snacks.picker.lsp_references()<CR>" "查看引用（LSP references）")
+    (mkKeymapd ["n"] "gD" "<cmd>lua vim.lsp.buf.declaration()<CR>" "跳转到声明")
+    (mkKeymapd ["n"] "gd" "<cmd>lua Snacks.picker.lsp_definitions()<CR>" "跳转到定义")
+    (mkKeymapd ["n"] "gi" "<cmd>lua Snacks.picker.lsp_implementations()<CR>" "跳转到实现")
+    (mkKeymapd ["n"] "gt" "<cmd>lua Snacks.picker.lsp_type_definitions()<CR>" "跳转到类型定义")
+    (mkKeymapd ["n" "v"] "<leader>ca" "<cmd>lua vim.lsp.buf.code_action()<CR>" "代码操作（Code Action）")
+    (mkKeymapd ["n"] "<leader>rn" "<cmd>lua vim.lsp.buf.rename()<CR>" "重命名符号")
+    (mkKeymapd ["n"] "<leader>D" "<cmd>Trouble diagnostics toggle filter.buf=0<CR>" "显示当前文件诊断信息")
+    (mkKeymapd ["n"] "<leader>d" "<cmd>lua vim.diagnostic.open_float()<CR>" "显示诊断浮窗")
+    (mkKeymapd ["n"] "[d" "<cmd>lua vim.diagnostic.goto_prev()<CR>" "上一个诊断")
+    (mkKeymapd ["n"] "]d" "<cmd>lua vim.diagnostic.goto_next()<CR>" "下一个诊断")
+    (mkKeymapd ["n"] "K" "<cmd>lua vim.lsp.buf.hover()<CR>" "悬停文档（Hover）")
+    (mkKeymapd ["n"] "<leader>rs" "<cmd>LspRestart<CR>" "重启 LSP")
+    (mkKeymapd ["n"] "<leader>aa" "<cmd>lua require('chenhun.age').open_picker()<CR>" "浏览受管 AGE 密文")
+    (mkKeymapd ["n"] "<leader>ae" ":AgeNew " "新建 AGE 密文")
+    (mkKeymapd ["n"] "<leader>ar" "<cmd>AgeRekey<CR>" "重新加密当前 AGE 密文")
+    (mkKeymapd ["n"] "<leader>aR" "<cmd>AgeRekeyAll<CR>" "重新加密全部 AGE 密文")
   ];
 }

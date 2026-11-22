@@ -74,11 +74,13 @@
     # auto-session：目录级会话管理（w 前缀键位在 keymaps.nix）。
     auto-session = {
       package = pkgs.vimPlugins.auto-session;
+      # 纯手动会话管理：启动/退出不做任何自动恢复与保存（避免跨 worktree
+      # 会话串扰与已删除文件的残留 buffer），只用 <leader>w 前缀手动操作。
       setup = ''
         require('auto-session').setup({
-          auto_session_create_enabled = true,
-          auto_save_enabled = true,
-          auto_restore_enabled = true,
+          auto_session_create_enabled = false,
+          auto_save_enabled = false,
+          auto_restore_enabled = false,
           auto_session_suppress_dirs = { "~/", "~/Downloads", "/" },
         })
       '';

@@ -39,9 +39,6 @@
     foldlevel = 99;
     foldlevelstart = 99;
     foldenable = true;
-    # 退出兜底（方案 A）：有未保存 buffer 时 :qa/:q 弹确认对话框而非硬报 E37。
-    # 仍会逐 buffer 询问；零打扰的全保存退出走 <leader>wq（keymaps.nix）。
-    confirm = true;
   };
 
   globals = {
