@@ -269,6 +269,30 @@ in {
   # ===== 消息与通知（noice）=====
   ui.noice.enable = true;
 
+  # ===== 代码折叠（nvim-ufo）=====
+  # 原理：ufo 接管折叠计算，LSP/foldexpr 精确到语法节点，替代手工 foldmethod=indent。
+  # provider_selector：有 LSP 附着的 buffer 用 LSP，否则回退 indent（含终端等特殊 buffer）。
+  ui.nvim-ufo = {
+    enable = true;
+    setupOpts = {
+      # 内置虚拟文本（如 “↪ 3 lines”），依赖 foldcolumn，已开。
+      enable_get_fold_vtext = true;
+      # 折叠预览（悬浮窗显示折叠内容头几行）挂在 foldcolumn 上。
+      fold_vtext = mkLuaInline ''
+        function(virtual_text, lnum, end_lnum, width, truncate, ctx)
+          return ctx.get_fold_vtext()
+        end
+      '';
+      provider_selector = mkLuaInline ''
+        function(bufnr, filetype)
+          local clients = vim.lsp.get_clients({ bufnr = bufnr })
+          if #clients > 0 then return "lsp" end
+          return "indent"
+        end
+      '';
+    };
+  };
+
   # ===== 键位提示（which-key）=====
   binds.whichKey = {
     enable = true;
