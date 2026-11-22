@@ -27,5 +27,9 @@
     ];
 
     builders-use-substitutes = true;
+
+    # Route daemon downloads through local Surge (127.0.0.1:6152).
+    # env vars read by the curl-based fetcher inside nix-daemon.
+    proxy = "http://127.0.0.1:6152";
   };
 }
