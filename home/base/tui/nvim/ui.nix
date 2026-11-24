@@ -270,26 +270,101 @@ in {
   ui.noice.enable = true;
 
   # ===== 代码折叠（nvim-ufo）=====
-  # 原理：ufo 接管折叠计算，LSP/foldexpr 精确到语法节点，替代手工 foldmethod=indent。
-  # provider_selector：有 LSP 附着的 buffer 用 LSP，否则回退 indent（含终端等特殊 buffer）。
+  # 架构（方案 C）：LSP 主 provider、indent 兜底（ufo 默认链，无需 provider_selector）。
+  # - 语义自动折叠：打开文件时只收起 close_fold_kinds_for_ft 指定的 kind（Python imports）。
+  # - 层级折叠：1zm/2zm/3zm 走 closeFoldsWith API，不改 foldlevel（避免动态更新重置已展开区域）。
+  # 折叠行显示「 󰁂 N 」行数后缀；Peek 悬浮预览键位见 keymaps.nix（<leader>zp）。
   ui.nvim-ufo = {
     enable = true;
     setupOpts = {
-      # 内置虚拟文本（如 “↪ 3 lines”），依赖 foldcolumn，已开。
-      enable_get_fold_vtext = true;
-      # 折叠预览（悬浮窗显示折叠内容头几行）挂在 foldcolumn 上。
-      fold_vtext = mkLuaInline ''
-        function(virtual_text, lnum, end_lnum, width, truncate, ctx)
-          return ctx.get_fold_vtext()
+      # 展开折叠时的短暂高亮（毫秒，0 = 关闭）。
+      open_fold_hl_timeout = 180;
+
+      # ==================== 语义自动折叠 ====================
+      # kind 由 LSP server 返回（imports/comment/region），无对应 kind 时规则不生效，
+      # 需 :UfoInspect 验证。default = []：注释类不自动收起（含 TODO/设计说明，主动保留）。
+      close_fold_kinds_for_ft = {
+        default = [];
+        python = ["imports"];
+      };
+      # 不主动收起光标所在行的折叠。
+      close_fold_current_line_for_ft.default = false;
+
+      # 接管原生 foldtext（配合 fold_virt_text_handler 渲染）。
+      override_foldtext = true;
+
+      # ==================== 折叠行显示（行数后缀）====================
+      fold_virt_text_handler = mkLuaInline ''
+        function(virtText, lnum, endLnum, width, truncate)
+            local newVirtText = {}
+            local suffix = (' 󰁂 %d '):format(endLnum - lnum)
+            local sufWidth = vim.fn.strdisplaywidth(suffix)
+            local targetWidth = width - sufWidth
+            local curWidth = 0
+
+            for _, chunk in ipairs(virtText) do
+                local chunkText = chunk[1]
+                local chunkWidth =
+                    vim.fn.strdisplaywidth(chunkText)
+
+                if targetWidth > curWidth + chunkWidth then
+                    table.insert(newVirtText, chunk)
+                else
+                    chunkText = truncate(
+                        chunkText,
+                        targetWidth - curWidth
+                    )
+
+                    local hlGroup = chunk[2]
+                    table.insert(newVirtText, {
+                        chunkText,
+                        hlGroup
+                    })
+
+                    chunkWidth =
+                        vim.fn.strdisplaywidth(chunkText)
+
+                    if curWidth + chunkWidth < targetWidth then
+                        suffix = suffix .. (' '):rep(
+                            targetWidth - curWidth - chunkWidth
+                        )
+                    end
+
+                    break
+                end
+
+                curWidth = curWidth + chunkWidth
+            end
+
+            table.insert(newVirtText, {
+                suffix,
+                'MoreMsg'
+            })
+
+            return newVirtText
         end
       '';
-      provider_selector = mkLuaInline ''
-        function(bufnr, filetype)
-          local clients = vim.lsp.get_clients({ bufnr = bufnr })
-          if #clients > 0 then return "lsp" end
-          return "indent"
-        end
-      '';
+
+      # ==================== Peek 预览窗口 ====================
+      preview = {
+        win_config = {
+          border = "rounded";
+          winblend = 0;
+          winhighlight =
+            "Normal:Normal,FloatBorder:FloatBorder,CursorLine:Visual";
+          maxheight = 24;
+        };
+        mappings = {
+          scrollU = "<C-u>";
+          scrollD = "<C-d>";
+          scrollB = "<C-b>";
+          scrollF = "<C-f>";
+
+          close = "q";
+          switch = "<Tab>";
+          trace = "<CR>";
+        };
+      };
     };
   };
 
@@ -309,6 +384,7 @@ in {
       "<leader>u" = "UI Toggles";
       "<leader>w" = "Session";
       "<leader>x" = "Trouble/Diagnostics";
+      "<leader>z" = "Fold";
     };
   };
 

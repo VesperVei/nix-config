@@ -31,10 +31,12 @@
     updatetime = 180;
     scrolloff = 999;
     iskeyword = "@,48-57,_,192-255";
-    # 折叠箭头列：行首显示折叠层级提示（> 收起 / v 展开）。
+    # 折叠栏：行首显示折叠层级提示，图标经 fillchars 定制（nerd font）。
     foldcolumn = "1";
+    # 折叠栏图标：nvim-ufo README 推荐值（eob/fold/foldsep/foldinner 置空保持干净）。
+    fillchars = "eob: ,fold: ,foldopen:,foldsep: ,foldinner: ,foldclose:";
     # nvim-ufo 前置条件：接管 foldmethod 后需 manual；foldlevel=99 起始全展开，
-    # foldlevelstart=99 防止打开文件时整体折叠，由 ufo 按需计算。
+    # foldlevelstart=99 防止打开文件时整体折叠，由 ufo 按需计算（语义自动折叠见 ui.nix）。
     foldmethod = "manual";
     foldlevel = 99;
     foldlevelstart = 99;

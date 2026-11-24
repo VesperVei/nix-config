@@ -26,17 +26,23 @@
 - `settings.nix`：options / globals（viAlias=false, vimAlias=true, tabstop=2, scrolloff=999 等）
 - `keymaps.nix`：**全部快捷键**（迁移自 chenhun.core.keymaps-cn.lua，中文 desc 全保留）
 - `colorscheme.nix`：TokyoNight 唯一声明点 + UI Design System（见 §3）
-- `ui.nix`：bufferline / lualine（含 python venv 组件）/ dropbar / noice / which-key / todo-comments
+- `ui.nix`：bufferline / lualine（含 python venv 组件）/ dropbar / noice / which-key /
+  todo-comments / nvim-ufo 折叠
 - `cmp.nix`：blink-cmp（替代 nvim-cmp+lspkind+luasnip），Pmenu/BlinkCmp* 高亮
-- `explorer.nix`：snacks（explorer/picker/dashboard 替代 nvim-tree/telescope/alpha），ASCII header 原样
+- `snacks.nix`：snacks（explorer/picker/dashboard 替代 nvim-tree/telescope/alpha），ASCII header 原样。
+  旧 `explorer.nix` 已合并进本文件（勿再新建）。`setupOpts` 顶层必须有
+  `explorer.enabled = true`，否则 `nvim .` 退回 netrw 且 dashboard 报 `argc(-1) > 0`
 - `indent-guides.nix`：Dual Active Indent System（ibl + nvf 原生 mini.indentscope）
 - `terminal.nix`：toggleterm + lazygit（lazygit 归 terminal.toggleterm，不在 vim.git！）
 - `git.nix`：gitsigns / git-conflict（h/g 前缀键位）；`<leader>lg` LazyGit
 - `lsp.nix`：vim.lsp.servers（nixd flake 感知、basedpyright、lua_ls、ts 用 `typescript-language-server`）
   + languages + treesitter + conform-nvim + nvim-lint（`linters_by_ft` 在顶层）+ python venv LspAttach 桥接
 - `misc.nix`：extraPlugins（tiny-inline-diagnostic/substitute/auto-session/vim-suda/vim-tmux-navigator）
-  + `utility.surround`（mini.surround 替代 nvim-surround）+ rainbow-delimiters + extraLuaFiles
+  + `utility.surround`（mini.surround 替代 nvim-surround）+ rainbow-delimiters + extraLuaFiles。
+  auto-session 的 create/save/restore 全关，纯手动（`<leader>w` 前缀）
 - `lua/chenhun/python_venv.lua`：python venv 管理（basedpyright 版，从 nixvim worktree 拷贝）
+- `lua/chenhun/project_root.lua`：项目根检测（git → LSP → markers → cwd），供 snacks picker 注入 cwd
+- `lua/chenhun/age.lua`：agenix `.age` 密文的透明编辑（BufReadCmd 解密 / BufWriteCmd 加密写回）
 
 ### flake 接线
 
@@ -117,6 +123,37 @@ cd $TMP && XDG_CONFIG_HOME=$G/home-files/.config XDG_DATA_HOME=$TMP/data HOME=$T
 
 ## 7. 状态（截至最后一次 commit）
 
-- eval 全量通过：`settings.vim` 80 个顶层属性、109 个 keymaps 合并成功
-- build 进行中（用户本机跑，LuaRocks 网络易断需重试）
-- 待办：build 成功后 headless 冒烟 + 键位行为人工验收 + switch 由用户执行
+### 当前分支：`develop`（此前 `feat/nixage` 的工作已并入，见 git log）
+
+### 已提交（nvim-ufo 方案 C 之前）
+
+```
+712b7f8 feat(nvim): wire age module into config
+26fef4f feat(nvim): add transparent agenix secret editing
+e70c04f fix(nvim): stub out nvf LSP mappings that shadow <leader>lg
+8cf5d77 fix(nvim): make auto-session fully manual
+e0ef61c feat(nvim): add nvim-ufo folding
+606388d fix(nix): route nix-daemon downloads through local proxy
+```
+
+### 本轮 commit：nvim-ufo 方案 C（语义自动折叠 + 层级折叠）
+
+- `ui.nix`/`settings.nix`/`keymaps.nix`：语义折叠（Python imports）、层级 zm、
+  行数后缀渲染、Peek 预览、fillchars 图标、8 个折叠键位 + `<leader>z` 前缀
+- `lsp.nix`：删 `treesitter.fold` 与 `FileType→foldlevel=2` 旧架构（与 ufo 冲突）
+- `default.nix`：修复 explorer.nix 已删但仍被 import 的断裂（改为 snacks.nix）
+- 文档同步：`AGENTS.md`（根 + nvim 目录）、`docs/modules/nvim.md`
+- eval 全量通过；`builtLuaConfigRC` 经 headless nvim 加载无语法错误。
+  build/switch 由用户执行后需人工验收：Python imports 自动收起（`:UfoInspect`）、
+  `3zm` 层级、`<leader>zp` 预览
+
+### 工作区其余未提交（有意保留，见各自待办）
+
+| 内容 | 文件 | 待办 |
+|---|---|---|
+| opencode V2 配置 | `home/base/tui/opencode/default.nix`、`agents/pwn.md`、`agents/README.md`、`agents/install-rules.py`、`dev-tools.nix`（opencode→opencode2）、`flake.lock` | 已验证可用（models 可见），待用户复审后单独提交 |
+
+### 诊断提示
+
+headless 下无法验证 dashboard / explorer 启动行为（`snacks.did_setup` 恒为 false，
+dashboard 直接报 `reason = "headless"`），必须在真实 TUI 里用 `:lua =Snacks.dashboard.status`。

@@ -237,23 +237,11 @@
 
   treesitter = {
     enable = true;
-    fold = true;
+    # fold 已由 nvim-ufo 接管（ui.nix，方案 C）：foldmethod=manual + foldlevel=99，
+    # 打开时仅收起 close_fold_kinds_for_ft 指定的 kind（Python imports）。
+    # 此处不再启用 treesitter.fold（其 foldmethod=expr 会与 ufo 抢占折叠计算）。
+    fold = false;
   };
-
-  # treesitter.fold 只设 foldmethod=expr + foldexpr，不设 foldlevel。
-  # foldlevel 是 window-local，且 Neovim 默认 0 = 全部收起（打开新文件整文件折叠）。
-  # 故在 FileType 时设 foldlevel=2：默认展开两层，更深的嵌套块收起。
-  # 进 nvf_treesitter augroup（与 nvf 自己的 fold autocmd 同组，执行顺序无冲突：
-  # 两者都是 FileType 回调，本回调只补 foldlevel，不覆盖 foldmethod/foldexpr）。
-  luaConfigRC.treesitter-foldlevel = ''
-    vim.api.nvim_create_autocmd("FileType", {
-      group = "nvf_treesitter",
-      pattern = "*",
-      callback = function()
-        vim.wo[0][0].foldlevel = 2
-      end,
-    })
-  '';
 
   # 语法感知的 textobject 选择与跳转（按键在 keymaps.nix 声明）。
   treesitter.context.enable = true;

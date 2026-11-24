@@ -126,6 +126,40 @@ in {
     (mkKeymapd ["n" "x" "o"] "[]" (ts "move" "goto_previous_end('@class.outer', 'textobjects')")
       "跳到上一个类结束")
 
+    # ====================== Folding（代码折叠 / nvim-ufo）======================
+    # zR/zM/zr/zm 必须重映射：ufo 下原生 zR/zM 会改 foldlevel（=99 是 ufo 工作前提），
+    # zm 的原生递增行为也被 closeFoldsWith 替换为「指定层级」语义（支持 1zm/2zm/3zm）。
+    # za/zo/zc/zO/zC 保持原生，无须重映射。
+    (mkKeymapd ["n"] "zR"
+      "<cmd>lua require('ufo').openAllFolds()<CR>"
+      "展开全部折叠")
+    (mkKeymapd ["n"] "zM"
+      "<cmd>lua require('ufo').closeAllFolds()<CR>"
+      "收起全部折叠")
+    # 数字前缀指定层级：3zm = 收起第四级以下（保留 1-3 级可见）。
+    (mkKeymapd ["n"] "zm"
+      "<cmd>lua require('ufo').closeFoldsWith(vim.v.count1)<CR>"
+      "按指定层级收起（1zm/2zm/3zm）")
+    # 展开非指定 kind 的折叠：Python 保留 imports 折叠，其余全开（读 close_fold_kinds_for_ft）。
+    (mkKeymapd ["n"] "zr"
+      "<cmd>lua require('ufo').openFoldsExceptKinds()<CR>"
+      "展开非指定类型折叠（保留 imports 等）")
+    # 快捷入口：直接进入三级视图。
+    (mkKeymapd ["n"] "<leader>z3"
+      "<cmd>lua require('ufo').closeFoldsWith(3)<CR>"
+      "切换至三级折叠视图")
+    # 折叠导航：跳到上一个/下一个闭合折叠。
+    (mkKeymapd ["n"] "[z"
+      "<cmd>lua require('ufo').goPreviousClosedFold()<CR>"
+      "跳转上一个闭合折叠")
+    (mkKeymapd ["n"] "]z"
+      "<cmd>lua require('ufo').goNextClosedFold()<CR>"
+      "跳转下一个闭合折叠")
+    # Peek 预览：光标下有折叠时弹悬浮窗显示内容（q 关闭 / <Tab> 切窗 / <CR> trace）。
+    (mkKeymapd ["n"] "<leader>zp"
+      "<cmd>lua require('ufo').peekFoldedLinesUnderCursor()<CR>"
+      "预览当前折叠内容")
+
     # ====================== vim suda（提权读写）======================
     (mkKeymapd ["n"] "<leader>sw" "<cmd>SudaWrite<CR>" "sudo 写权限")
     (mkKeymapd ["n"] "<leader>sr" "<cmd>SudaRead<CR>" "sudo 读权限")
