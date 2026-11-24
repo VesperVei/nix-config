@@ -104,7 +104,7 @@ in
     (import ./colorscheme.nix { inherit lib toLuaObject; })
     (import ./ui.nix { inherit (arg) mkKeymapd lib toLuaObject; })
     (import ./cmp.nix { inherit lib toLuaObject; })
-    (import ./explorer.nix { inherit (arg) mkKeymapd lib; })
+    (import ./snacks.nix { inherit (arg) mkKeymapd lib; })
     (import ./indent-guides.nix { inherit lib; })
     (import ./terminal.nix { inherit (arg) mkKeymapd; })
     (import ./git.nix { inherit (arg) mkKeymapd mkKeymapr; })
