@@ -37,11 +37,14 @@ in
     sessionVariables = {
       WORKON_HOME = "${config.home.homeDirectory}/.py_venvs";
       CHENHUN_PYTHON_VENV_ROOT = "${config.home.homeDirectory}/.py_venvs";
+      # 编辑器（agenix -e / git commit 等都会用）
+      EDITOR = "nvim";
     };
     # 别名
     shellAliases = {
       v = "nvim";
       cat = "bat --paging=never --style=plain";
+      opencode = "opencode2";
     };
 
     oh-my-zsh = {

@@ -29,11 +29,12 @@ def main() -> int:
 
     codex_dir = Path(os.environ.get("CODEX_HOME", "~/.codex")).expanduser()
     xdg_config_home = Path(os.environ.get("XDG_CONFIG_HOME", "~/.config")).expanduser()
-    opencode_dir = xdg_config_home / "opencode"
     claude_dir = Path("~/.claude").expanduser()
 
+    # NOTE: OpenCode AGENTS.md is managed by Home Manager
+    # (home/base/tui/opencode/default.nix), not by this script.
+
     install_one(codex_dir, agents_file, "AGENTS.md")
-    install_one(opencode_dir, agents_file, "AGENTS.md")
     install_one(claude_dir, agents_file, "CLAUDE.md")
 
     return 0

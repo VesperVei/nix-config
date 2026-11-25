@@ -32,8 +32,9 @@ python3 agents/install-rules.py
 Current targets:
 
 - Codex: `AGENTS.md` -> `${CODEX_HOME:-~/.codex}/AGENTS.md`
-- OpenCode: `AGENTS.md` -> `${XDG_CONFIG_HOME:-~/.config}/opencode/AGENTS.md`
 - Claude Code: `AGENTS.md` -> `~/.claude/CLAUDE.md`
+
+OpenCode is no longer managed here: its `AGENTS.md`, agents, and global config are installed by Home Manager (`home/base/tui/opencode/default.nix`).
 
 Behavior:
 

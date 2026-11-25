@@ -1,7 +1,9 @@
-{ pkgs, llm-agents, ... }:
 {
-  home.packages =
-    with pkgs;
+  pkgs,
+  llm-agents,
+  ...
+}: {
+  home.packages = with pkgs;
     [
       mitmproxy # http/https proxy tool
       wireshark # network analyzer
@@ -12,8 +14,8 @@
       # Agents
       codex
       # cursor-cli
-      claude-code
-      opencode
+      # claude-code
+      opencode2
 
       # Utilities
       rtk # CLI proxy that reduces LLM token consumption
