@@ -1,13 +1,12 @@
-# AGENTS.md — nvf 迁移工作交接文档
+# AGENTS.md — nix-config 工作交接文档
 
 本文件为 AI agent 交接上下文。请先完整阅读本文档再开始工作。
 
 ## 1. 环境与约束（必须遵守）
 
-- 工作目录（worktree）：`/Users/zaochuan/nix-config/.worktrees/nix-config-nvf`，分支 `feat/nvf`，基于 `develop`
-- 原工作区 `/Users/zaochuan/nix-config`（分支 `develop`）**禁止改动**
+- 主工作区：`/Users/zaochuan/nix-config`，当前主要在 `develop` 分支上直接工作；不要求额外 worktree
 - `feat/nixvim` worktree（`../nix-config-nixvim`）已**冻结为只读参考**：其 AGENTS.md 记录了 nixvim 时代的时序坑与 UI Design System 色板来源
-- 禁止：`git push`、擅自 commit（用户明确要求后才提交）
+- 禁止 `git push`；只有用户明确要求时才创建 commit
 - `switch`/部署由**用户自己执行**（用户有 `nh`），agent 只做 eval/build 验证
 - 用户主语言中文，回复用中文；代码/标识符用英文
 - Nix 构建需 `NIXPKGS_ALLOW_UNFREE=1` 和 `--impure`；网络走代理 `127.0.0.1:6152`（Surge），LuaRocks 下载易 SSL 中断，重试即可
@@ -47,7 +46,11 @@
 ### flake 接线
 
 - `flake.nix`：`nvf = { url = "github:notashelf/nvf"; }`——**故意不 follows 本仓库 nixpkgs**！
-  nvf v26.07 需要较新 nixpkgs（`pnpm_12`），本仓库 26.05 稳定版没有，follows 会 eval 报错
+  锁定的是 main 修订 d38e36c（v26.07 之后约 4 个月）：其自制包（prettier-plugin-pug）
+  需要仅存在于 nixpkgs unstable 的 `pnpm_12`（26.05 没有，follows 会 callPackage 报错）。
+  另注意：本配置的 `ui.dropbar-nvim` / lualine `sections` / `typescript-language-server`
+  等 API 也是 tag 后 main 才有，钉回 v26.07 同样 eval 失败。nvf 自带 unstable nixpkgs
+  仅用于构建其自制包，不污染本仓库其余部分
 - 模块经 `genSpecialArgs` 拿到 `nvf` 参数（**本仓库无 `inputs` 总参**，直接 `{nvf, ...}:`）
 - `imports = [nvf.homeModules.nvf]`（旧名 homeManagerModules 已 rename）
 
@@ -93,7 +96,7 @@ floatBorder #3b4261 / accent #7aa2f7（主强调）/ accentAlt #bb9af7 / warm #e
 eval（快，agent 可跑）：
 
 ```bash
-cd ~/nix-config/.worktrees/nix-config-nvf
+cd ~/nix-config
 NIXPKGS_ALLOW_UNFREE=1 nix eval --impure --no-update-lock-file \
   '.#darwinConfigurations.macbook.config.home-manager.users.zaochuan.programs.nvf.settings.vim' \
   --json --apply 'v: builtins.attrNames v'
@@ -121,37 +124,32 @@ cd $TMP && XDG_CONFIG_HOME=$G/home-files/.config XDG_DATA_HOME=$TMP/data HOME=$T
 - 修复后必须 eval 通过才报告完成；build 由用户执行
 - 汇报格式：问题 → 根因 → 修复 → 验证证据
 
-## 7. 状态（截至最后一次 commit）
+### 工具调用纪律（上下文与时间预算，实测教训）
+
+全量 eval（`--impure` + dirty git tree）单次要复制 flake source 进 store 并求值整条
+darwinConfigurations 链，1-5 分钟/次；一轮会话里当 lint 反复跑曾烧掉 40+ 分钟。
+硬性规则：
+
+1. **eval 合并**：一轮改动只在收尾跑一次验证，多个检查点合并成一个
+   `--apply` 返回（如 `{a = v.x; b = v.y;}`）；中途改了代码才允许重跑
+2. **提交后不重复验证**：commit 前的 eval 已覆盖相同内容，commit 本身不改求值结果
+3. **先想后跑**：`--apply` 表达式先在脑内过语法再执行，禁止「跑一下试试」——
+   失败一次就是一个完整求值周期（曾因 lambda 写错连烧两次）
+4. **大输出走文件**：长 JSON / strings / schema 拉 `$TMP` 文件再摘要点，
+   禁止整段进上下文（opencode 排查曾把 2916 行 schema 拉进对话）
+5. **二进制排查最小化**：`strings` 只对确切 grep 模式跑一遍，不重复全量扫描
+6. **汇报节奏**：连续多个工具调用之间要出阶段性小结，不闷头跑完才说话
+
+## 7. 状态与交接
 
 ### 当前分支：`develop`（此前 `feat/nixage` 的工作已并入，见 git log）
 
-### 已提交（nvim-ufo 方案 C 之前）
+### OpenCode V2 配置
 
-```
-712b7f8 feat(nvim): wire age module into config
-26fef4f feat(nvim): add transparent agenix secret editing
-e70c04f fix(nvim): stub out nvf LSP mappings that shadow <leader>lg
-8cf5d77 fix(nvim): make auto-session fully manual
-e0ef61c feat(nvim): add nvim-ufo folding
-606388d fix(nix): route nix-daemon downloads through local proxy
-```
-
-### 本轮 commit：nvim-ufo 方案 C（语义自动折叠 + 层级折叠）
-
-- `ui.nix`/`settings.nix`/`keymaps.nix`：语义折叠（Python imports）、层级 zm、
-  行数后缀渲染、Peek 预览、fillchars 图标、8 个折叠键位 + `<leader>z` 前缀
-- `lsp.nix`：删 `treesitter.fold` 与 `FileType→foldlevel=2` 旧架构（与 ufo 冲突）
-- `default.nix`：修复 explorer.nix 已删但仍被 import 的断裂（改为 snacks.nix）
-- 文档同步：`AGENTS.md`（根 + nvim 目录）、`docs/modules/nvim.md`
-- eval 全量通过；`builtLuaConfigRC` 经 headless nvim 加载无语法错误。
-  build/switch 由用户执行后需人工验收：Python imports 自动收起（`:UfoInspect`）、
-  `3zm` 层级、`<leader>zp` 预览
-
-### 工作区其余未提交（有意保留，见各自待办）
-
-| 内容 | 文件 | 待办 |
-|---|---|---|
-| opencode V2 配置 | `home/base/tui/opencode/default.nix`、`agents/pwn.md`、`agents/README.md`、`agents/install-rules.py`、`dev-tools.nix`（opencode→opencode2）、`flake.lock` | 已验证可用（models 可见），待用户复审后单独提交 |
+- `home/base/tui/opencode/default.nix` 是 Home Manager 配置入口，`permissions.nix` 保存有序权限规则
+- `agents/AGENTS.md`、`agents/pwn.md` 由 Home Manager 部署到 OpenCode；不再由 `agents/install-rules.py` 管理
+- OpenCode 权限验证应区分 `external_directory` 与 `read`/`edit` 两层；shell 规则不是安全沙箱
+- OpenCode 运行时配置由 Nix 管理；不要手工覆盖 `~/.config/opencode/opencode.json`，部署由用户执行
 
 ### 诊断提示
 
