@@ -37,7 +37,10 @@
 
 ### 与 flake 的接线
 
-- `nvf` input **不 follows** 本仓库 nixpkgs（v26.07 需要更新 nixpkgs）
+- `nvf` input **不 follows** 本仓库 nixpkgs：锁定的 main 修订（d38e36c，v26.07 后约
+  4 个月）的自制包需要 unstable 才有的 `pnpm_12`；且本配置依赖的
+  `ui.dropbar-nvim` / lualine `sections` / `typescript-language-server` 等 API
+  也是 tag 后 main 才有（v26.07 tag 用 pnpm_11、指向 26.05，钉 tag 反而 eval 失败）
 - 模块经 `genSpecialArgs` 拿到 `nvf` 参数（本仓库无 `inputs` 总参）
 - `imports = [ nvf.homeModules.nvf ]`（旧名 homeManagerModules 已 rename）
 
