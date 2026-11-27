@@ -3,6 +3,9 @@ description: Pwn and reverse engineering agent with IDA Pro MCP access.
 mode: primary
 model: xem/glm-5.3
 permissions:
+  - action: "skill"
+    resource: "ponytail*"
+    effect: deny
   - action: "ida-pro-mcp_*"
     resource: "*"
     effect: allow

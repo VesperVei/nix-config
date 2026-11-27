@@ -16,6 +16,7 @@
 | 文档 | 对应代码 | 内容 |
 |---|---|---|
 | [nvim.md](modules/nvim.md) | `home/base/tui/nvim/` | nvf 声明式 Neovim：目录结构、mkMerge 模式、与 nvf 的接线 |
+| [opencode.md](modules/opencode.md) | `home/base/tui/opencode/` | OpenCode V2：声明式配置、权限模型、Agent 与 Ponytail 隔离 |
 | [darwin-system.md](modules/darwin-system.md) | `modules/darwin/` | macOS 系统层：nix-core / system / users / artex-vpn |
 | [desktop-mode.md](modules/desktop-mode.md) | `home/darwin/desktop-mode/` | desktop-mode 切换脚本等 macOS 桌面组件 |
 
@@ -36,4 +37,5 @@
 - **新 agent 接手仓库**：overview → home-layering → runbooks
 - **新增主机**：outputs
 - **改 Neovim**：nvim.md → `home/base/tui/nvim/AGENTS.md`（目录级交接文档）
+- **改 OpenCode**：opencode.md → `home/base/tui/opencode/`
 - **了解密钥管理**：secrets

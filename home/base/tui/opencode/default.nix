@@ -4,12 +4,30 @@
 #   - Project-specific MCP servers (e.g. ida-pro-mcp in CHun_pwn) live in the project's opencode.json.
 #   - API keys come from /run/agenix/ai-cli-api-keys.zsh via {env:...} references, never literals.
 #   - Runtime state (~/.local/share/opencode) is not managed by Nix.
-{...}: let
+{pkgs, ponytail, ...}: let
+  ponytailPlugin = pkgs.runCommand "ponytail-opencode-build-plan-only" {} ''
+    cp -R ${ponytail}/. $out
+    chmod -R u+w $out
+    plugin="$out/.opencode/plugins/ponytail.mjs"
+    needle="const addRuleset = (event) => {"
+    replacement="const addRuleset = (event) => {
+      if (event.agent !== 'build' && event.agent !== 'plan') return;"
+    if ! grep -Fq "$needle" "$plugin"; then
+      echo "Ponytail V2 addRuleset hook changed; refusing to apply agent-scope patch" >&2
+      exit 1
+    fi
+    substituteInPlace "$plugin" --replace-fail "$needle" "$replacement"
+  '';
+
   opencodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
 
     # Version upgrades go through flake.lock (llm-agents opencode2), never self-update.
     update = "disable";
+
+    # Keep the complete upstream plugin, but inject its ruleset only for the
+    # built-in Build and Plan agents (patch also covers compaction).
+    plugins = ["${ponytailPlugin}/.opencode/plugins"];
 
     mcp.servers = {
       excel = {

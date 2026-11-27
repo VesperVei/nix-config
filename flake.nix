@@ -31,6 +31,13 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # Ponytail is loaded from its source tree so Nix can apply the minimal
+    # OpenCode V2 agent-scope patch while retaining upstream commands/skills.
+    ponytail = {
+      url = "git+https://github.com/DietrichGebert/ponytail.git?ref=refs/tags/v5.3.3&shallow=1";
+      flake = false;
+    };
+
     # Neovim 分布式框架：声明式模块替代手写 lazy.nvim 配置
     nvf = {
       # 锁定的是 main 分支修订 d38e36c（v26.07 release 之后约 4 个月），
