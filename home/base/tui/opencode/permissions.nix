@@ -6,6 +6,12 @@
   {action = "external_directory"; resource = "*"; effect = "ask";}
   # 2. Trusted: nix-config readable/writable without prompts
   {action = "external_directory"; resource = "~/nix-config/*"; effect = "allow";}
+  {action = "external_directory"; resource = "~/Downloads/ctf/*"; effect = "allow";}
+  {action = "external_directory"; resource = "~/Documents/code/*"; effect = "allow";}
+  {action = "read"; resource = "~/Downloads/ctf/*"; effect = "allow";}
+  {action = "edit"; resource = "~/Downloads/ctf/*"; effect = "allow";}
+  {action = "read"; resource = "~/Documents/code/*"; effect = "allow";}
+  {action = "edit"; resource = "~/Documents/code/*"; effect = "allow";}
   {action = "read"; resource = "~/nix-config/*"; effect = "allow";}
   {action = "edit"; resource = "~/nix-config/*"; effect = "allow";}
   # 4. Sensitive paths always denied (auxiliary defense line, not a sandbox).
@@ -84,6 +90,7 @@
   {action = "shell"; resource = "pnpm list *"; effect = "allow";}
   {action = "shell"; resource = "uv pip list *"; effect = "allow";}
   {action = "shell"; resource = "python3 --version *"; effect = "allow";}
+  {action = "shell"; resource = "uname *"; effect = "allow";}
   # 7. Mutating commands still ask (rm, git push, git commit, switch)
   # 8. Hard denials
   {action = "shell"; resource = "rm -rf *"; effect = "deny";}
