@@ -1,10 +1,14 @@
 # OpenCode V2 declarative configuration.
 # Layered model:
 #   - Global config, AGENTS.md, and shared agents are managed here.
-#   - Project-specific MCP servers (e.g. ida-pro-mcp in CHun_pwn) live in the project's opencode.json.
+#   - IDA MCP is global and version-pinned here.
 #   - API keys come from /run/agenix/ai-cli-api-keys.zsh via {env:...} references, never literals.
 #   - Runtime state (~/.local/share/opencode) is not managed by Nix.
-{pkgs, ponytail, ...}: let
+{
+  pkgs,
+  ponytail,
+  ...
+}: let
   ponytailPlugin = pkgs.runCommand "ponytail-opencode-build-plan-only" {} ''
     cp -R ${ponytail}/. $out
     chmod -R u+w $out
@@ -82,8 +86,11 @@
         ];
         disabled = true;
       };
-      # NOTE: ida-pro-mcp is project-scoped (CHun_pwn/opencode.json), never global:
-      # it spawns a python process per instance and stalls startup ~70s when IDA is not running.
+      ida = {
+        type = "local";
+        command = ["uvx" "--from" "ida-mcp==20261028.0.3" "ida-mcp" "stdio"];
+        timeout.startup = 60000;
+      };
     };
 
     # Permission rules live in ./permissions.nix (ordered, last match wins).
@@ -103,13 +110,14 @@
           "xem-deepseek-v4.1-flash".name = "xem/DP-v4.1-flash";
           "deepseek-v4-flash".name = "DP-v4-flash";
           "deepseek-v4-pro".name = "DP-v4-pro";
-        };      };
+        };
+      };
       xem = {
-        env = ["OPENCODE_XEM_API_KEY"];
+        env = ["OPENCODE_XEMGM_API_KEY"];
         package = "@opencode/ai/providers/openai-compatible";
         settings = {
           baseURL = "https://ai.xem8k5.top/v1";
-          apiKey = "{env:OPENCODE_XEM_API_KEY}";
+          apiKey = "{env:OPENCODE_XEMGM_API_KEY}";
           timeout = 600000;
         };
         models = {
@@ -126,6 +134,19 @@
           timeout = 600000;
         };
         models."gpt-5.6-sol".name = "gpt-5.6-sol";
+        models."gpt-6.2-sol".name = "gpt-6.2-sol";
+        models."gpt-6.2-astra".name = "gpt-6.2-astra(推理)";
+      };
+      xem-claude = {
+        env = ["OPENCODE_XEMCLAUDE_API_KEY"];
+        package = "@opencode/ai/providers/openai-compatible";
+        settings = {
+          baseURL = "https://ai.xem8k5.top/v1";
+          apiKey = "{env:OPENCODE_XEMCLAUDE_API_KEY}";
+          timeout = 600000;
+        };
+        models."claude-opus-4-6".name = "claude-opus-4-6";
+        models."claude-sonnet-4-6".name = "claude-sonnet-4-6";
       };
       ollama = {
         package = "@opencode/ai/providers/openai-compatible";
