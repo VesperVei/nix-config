@@ -315,7 +315,7 @@
     previewers = [
       {
         url = "*/";
-        run = ''piper -- ${pkgs.eza}/bin/eza -TL=3 --color=always --icons=always --group-directories-first --no-quotes "$1"'';
+        run = ''piper -- ${pkgs.eza}/bin/eza -TL=1 --color=always --icons=always --group-directories-first --no-quotes "$1"'';
       }
       {
         mime = "text/*";

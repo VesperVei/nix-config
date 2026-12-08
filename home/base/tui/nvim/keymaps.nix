@@ -15,6 +15,7 @@ in {
   keymaps = [
     # ====================== General（通用）======================
     (mkKeymapd ["i"] "jk" "<ESC>" "退出插入模式（jk）")
+    (mkKeymapd ["n"] "<leader>as" "<cmd>noautocmd write<CR>" "直接保存（跳过保存自动命令）")
     (mkKeymapd ["n"] "<leader>nh" ":nohl<CR>" "清除搜索高亮")
     (mkKeymapd ["n"] "<leader>+" "<C-a>" "数字加一")
     (mkKeymapd ["n"] "<leader>-" "<C-x>" "数字减一")
